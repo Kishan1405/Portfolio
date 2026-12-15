@@ -85,7 +85,7 @@
     var el = $("greet"), from = $("greet-from");
     from.textContent = "from " + (S.greetFrom || S.city);
     function finalGreeting() {
-      var h = window.Sky ? Sky.hour : new Date().getHours();
+      var h = window.Sky ? Sky.cityHour() : new Date().getHours();
       return h >= 5 && h < 12 ? "Good Morning" : h >= 12 && h < 17 ? "Good Afternoon" : "Good Evening";
     }
     if (X.reduced) { el.textContent = finalGreeting(); return; }

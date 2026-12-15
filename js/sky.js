@@ -1,5 +1,6 @@
 /* Live pixel sky.
-   Scene follows the local time in SITE.city; weather comes from Open-Meteo (free, no key).
+   The scene is static: light theme = daytime sky, dark theme = night sky, whatever the time.
+   Only the weather (clouds, rain) comes from Open-Meteo (free, no key).
    Rendered at low resolution on a canvas and scaled up with crisp pixels. */
 (function () {
   "use strict";
@@ -11,13 +12,14 @@
   var Sky = {
     open: true,
     scene: "day",
-    hour: 12,
+    hour: 12,        // fixed: the sky never follows the clock
     wx: null,        // {kind, temp, code, wind, cover}
     listeners: [],
     on: function (fn) { this.listeners.push(fn); },
     emit: function () { var self = this; this.listeners.forEach(function (f) { f(self); }); }
   };
   window.Sky = Sky;
+  Sky.cityHour = function () { return cityHour(); };   // real clock, used only for the greeting text
 
   var SCENES = {
     morning: { top: "#9CCBF4", mid: "#CFE5F8", bot: "#EEF3F7", sun: true },
@@ -37,7 +39,7 @@
   }
   function isDark() { return document.documentElement.classList.contains("dark"); }
   // dark mode always shows the night sky
-  function sceneFor(h) { if (isDark()) return "night"; return h >= 5.5 && h < 10 ? "morning" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "dusk" : "night"; }
+  function sceneFor() { return isDark() ? "night" : "day"; }
 
   function wxKind(code) {
     if (code == null) return "clear";
@@ -165,7 +167,7 @@
         }
       }
     } else {
-      frac = isDark() && !(h >= 19.5 || h < 5.5) ? .35 : ((h + 24 - 19.5) % 24) / 10;
+      frac = .35;
       cx = (W < 160 ? W * .36 : Math.max(10, W * .05)) + Math.min(1, frac) * Math.max(10, W * .12); cy = 20 - Math.sin(Math.min(1, frac) * Math.PI) * 8;
       // soft dithered glow around the moon
       for (var gy = -11; gy <= 11; gy++) for (var gx = -11; gx <= 11; gx++) {
@@ -303,8 +305,7 @@
   }
 
   function refresh() {
-    Sky.hour = cityHour();
-    var sc = sceneFor(Sky.hour);
+    var sc = sceneFor();
     var changed = sc !== Sky.scene;
     Sky.scene = sc;
     if (changed && W) { buildBg(); seed(); }
@@ -336,29 +337,26 @@
   /* called when the theme flips: rebuild the sky for day or night, redraw at once */
   Sky.setTheme = function () {
     BLIND = isDark() ? BLIND_D : BLIND_L;
-    Sky.scene = sceneFor(Sky.hour);
+    Sky.scene = sceneFor();
     if (W) { buildBg(); seed(); draw(performance.now(), false); }
     Sky.emit();
   };
 
   Sky.describe = function () {
     var k = Sky.wx ? Sky.wx.kind : null, words = { clear: "clear skies", cloudy: "clouds rolling in", fog: "a foggy haze", rain: "rain", storm: "a thunderstorm", snow: "snow (really?)" };
-    var hh = Math.floor(Sky.hour), mm = Math.round((Sky.hour - hh) * 60), ampm = hh >= 12 ? "pm" : "am", h12 = ((hh + 11) % 12) + 1;
-    var time = h12 + ":" + (mm < 10 ? "0" : "") + mm + " " + ampm;
-    if (Sky.wx) return "Live sky over " + S.city + ": <b>" + words[k] + ", " + Sky.wx.temp + "°C</b> at " + time + ".";
-    return "This window shows " + S.city + "’s sky. It’s <b>" + time + "</b> there right now.";
+    if (Sky.wx) return "Live weather over " + S.city + ": <b>" + words[k] + ", " + Sky.wx.temp + "°C</b>.";
+    return "This window looks out over " + S.city + ".";
   };
 
   Sky.init = function () {
     cv = document.getElementById("sky-cv"); skyEl = document.getElementById("sky");
     BLIND = isDark() ? BLIND_D : BLIND_L;
     ctx = cv.getContext("2d");
-    Sky.hour = cityHour(); Sky.scene = sceneFor(Sky.hour);
+    Sky.scene = sceneFor();
     resize();
     addEventListener("resize", function () { clearTimeout(Sky._rz); Sky._rz = setTimeout(resize, 120); });
     raf = requestAnimationFrame(loop);
     fetchWeather();
-    setInterval(refresh, 60000);
     setInterval(fetchWeather, 15 * 60000);
     Sky.emit();
   };
