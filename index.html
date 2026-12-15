@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kishan Viradiya · AI/ML Engineer</title>
+<meta name="description" content="Kishan Viradiya, AI/ML Engineer from Rajkot. Multi-agent systems, RAG pipelines and real-time AI products.">
+<meta property="og:title" content="Kishan Viradiya · AI/ML Engineer">
+<meta property="og:description" content="Multi-agent systems, RAG pipelines and real-time AI products.">
+<meta property="og:image" content="assets/kishan.jpg">
+<meta name="theme-color" content="#F2F1EE">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>try{history.scrollRestoration="manual"}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- live pixel sky (fixed, behind content) -->
+<div class="sky" id="sky" aria-hidden="true"><canvas id="sky-cv"></canvas></div>
+
+<!-- pull cord: opens / closes the sky window -->
+<button type="button" class="cord" id="cord" aria-pressed="true" aria-label="Close the window: hide the live sky">
+  <span class="cord-str" aria-hidden="true"></span>
+  <span class="cord-knob" aria-hidden="true"></span>
+  <span class="cord-lbl">Close window</span>
+  <span class="cord-tip" id="cord-tip" role="tooltip"></span>
+</button>
+
+<!-- section rail -->
+<nav class="rail" aria-label="Sections">
+  <a href="#now" data-s="now"><i></i>Now</a>
+  <a href="#work" data-s="work"><i></i>Work</a>
+  <a href="#recognition" data-s="recognition"><i></i>Recognition</a>
+  <a href="#me" data-s="me"><i></i>Me</a>
+</nav>
+
+<div class="page">
+  <header class="wrap top" id="top">
+    <a class="brand" href="#top" aria-label="Kishan Viradiya, back to top"><span class="brand-av" id="brand-av"></span><span class="brand-nm" id="brand-nm"></span></a>
+    <nav class="toplinks" id="toplinks" aria-label="Contact"></nav>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="h1">
+      <p class="greet" aria-live="polite"><span class="greet-t" id="greet"></span><span class="greet-c" aria-hidden="true"></span> <span class="greet-from" id="greet-from"></span></p>
+      <h1 class="h1" id="h1"></h1>
+      <p class="sub" id="sub"></p>
+      <p class="sub2" id="sub2"></p>
+      <ul class="tags" id="tags" aria-label="Traits"></ul>
+    </section>
+
+    <section class="wrap sec" id="now" aria-label="Now">
+      <h2 class="sh"><span class="sh-i" data-icon="clock"></span><span>Now</span></h2>
+      <dl class="now" id="now-list"></dl>
+    </section>
+
+    <section class="wrap sec" id="work" aria-label="Selected work">
+      <h2 class="sh"><span class="sh-i" data-icon="work"></span><span>Selected work</span></h2>
+      <div class="cards" id="cards"></div>
+      <h3 class="sh sh-sub"><span>From the archives</span></h3>
+      <div class="arch" id="arch"></div>
+    </section>
+
+    <section class="wrap sec" id="recognition" aria-label="Recognition">
+      <h2 class="sh"><span class="sh-i" data-icon="trophy"></span><span>Recognition</span></h2>
+      <ul class="rec" id="rec"></ul>
+      <div class="ruler" aria-hidden="true"></div>
+      <button type="button" class="more" id="more" aria-expanded="false" aria-controls="more-list"><span class="more-p">+</span> Other recognition <span class="more-n" id="more-n"></span></button>
+      <ul class="more-list" id="more-list" hidden></ul>
+    </section>
+
+    <section class="wrap sec me" id="me" aria-label="Me">
+      <h2 class="sh"><span class="sh-i" data-icon="smile"></span><span>Me</span></h2>
+      <div class="me-grid">
+        <div class="me-txt" id="me-txt"></div>
+        <figure class="pol" id="pol">
+          <button type="button" class="pol-btn" id="pol-btn" aria-label="Switch photo between full resolution and pixel art">
+            <img id="pol-img" alt="Kishan Viradiya" width="640" height="800">
+            <canvas id="pol-cv" aria-hidden="true"></canvas>
+          </button>
+          <figcaption id="pol-cap"></figcaption>
+        </figure>
+      </div>
+
+      <div class="reel" id="reel">
+        <p class="reel-h">A few frames from off the clock</p>
+        <div class="reel-row">
+          <div class="can" aria-hidden="true"><i class="can-top"></i><i class="can-cap"></i><i class="can-body"><b></b><b></b><b></b></i><i class="can-cap"></i></div>
+          <div class="strip" id="strip" tabindex="0" aria-label="Film reel. Use arrow keys to wind."><div class="track" id="track"></div></div>
+        </div>
+        <p class="reel-cap" id="reel-cap"><span class="reel-cur" data-icon="cursor"></span><span id="reel-txt">Hover over a frame to see the story behind it</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot" id="contact">
+    <div><h4>Made with</h4><p id="f-with"></p></div>
+    <div><h4>Made in</h4><p id="f-in"></p></div>
+    <div><h4>Find me</h4><p id="f-find"></p></div>
+    <p class="credit" id="f-credit"></p>
+  </footer>
+  <div class="garden" id="garden" aria-hidden="true"><canvas id="garden-cv"></canvas></div>
+</div>
+
+<!-- music player -->
+<button type="button" class="tune" id="tune" aria-pressed="false" aria-label="Play lo-fi music">
+  <span class="tune-t"><small id="tune-l"></small><b id="tune-s">Play</b></span>
+  <span class="tune-i" id="tune-i"></span>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/reel.js"></script>
+<script src="js/garden.js"></script>
+<script src="js/music.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

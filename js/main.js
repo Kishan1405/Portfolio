@@ -1,0 +1,439 @@
+/* Renders the page from SITE (js/data.js) and wires up every interaction. */
+(function () {
+  "use strict";
+  var S = window.SITE, X = window.PX;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  /* ------------------------------------------------------------ toast */
+  var toastT = 0;
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2200); }
+
+  /* ------------------------------------------------------------ header */
+  function header() {
+    $("brand-av").innerHTML = X.icon("avatar");
+    $("brand-nm").textContent = S.name;
+    var L = S.links;
+    $("toplinks").innerHTML =
+      '<a href="mailto:' + esc(L.email) + '">Email</a>' +
+      '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+      '<a class="opt" href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
+      '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a>';
+    document.querySelectorAll("[data-icon]").forEach(function (el) { el.innerHTML = X.icon(el.getAttribute("data-icon")); });
+  }
+
+  /* ------------------------------------------------------------ hero */
+  function words(text, startIdx) {
+    var out = "", i = startIdx;
+    text.split(/(\s+)/).forEach(function (w) {
+      if (!w) return;
+      if (/^\s+$/.test(w)) { out += w; return; }
+      out += '<span class="w" style="transition-delay:' + (i++ * 38) + 'ms">' + esc(w) + "</span>";
+    });
+    return { html: out, i: i };
+  }
+  function hero() {
+    var html = "", i = 0;
+    S.headline.forEach(function (seg) {
+      if (typeof seg === "string") { var r = words(seg, i); html += r.html; i = r.i; return; }
+      var w = words(seg.i, i); i = w.i;
+      if (seg.tip) html += '<em class="term" tabindex="0" data-tip="' + esc(seg.tip) + '">' + w.html + "</em>";
+      else html += "<em>" + w.html + "</em>";
+    });
+    $("h1").innerHTML = html;
+
+    $("sub").innerHTML = esc(S.sub.lead) + ' <span class="span-rule">' + esc(S.sub.span) + '<span class="rule" aria-hidden="true"><i>' + esc(S.sub.years) + "</i></span></span>.";
+    $("sub2").textContent = S.sub2;
+
+    var ul = $("tags"), r = X.rng(77);
+    S.traits.forEach(function (t) {
+      var li = document.createElement("li");
+      var b = document.createElement("span");
+      b.className = "tag"; b.textContent = t; b.tabIndex = 0;
+      b.style.setProperty("--r", ((r() * 4 - 2).toFixed(2)) + "deg");
+      li.appendChild(b); ul.appendChild(li);
+      dragTag(b);
+    });
+  }
+
+  /* stickers can be peeled off and moved around */
+  function dragTag(el) {
+    var st = null, dx = 0, dy = 0;
+    el.addEventListener("pointerdown", function (e) {
+      st = { x: e.clientX - dx, y: e.clientY - dy, moved: false }; el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!st) return;
+      var nx = e.clientX - st.x, ny = e.clientY - st.y;
+      if (!st.moved && Math.hypot(nx - dx, ny - dy) < 3) return;
+      st.moved = true; el.classList.add("drag");
+      dx = nx; dy = ny; el.style.setProperty("--dx", dx + "px"); el.style.setProperty("--dy", dy + "px");
+    });
+    function end() {
+      if (!st) return;
+      var moved = st.moved; st = null; el.classList.remove("drag");
+      if (!moved) { el.classList.remove("stamp"); void el.offsetWidth; el.classList.add("stamp"); if (window.SFX) SFX.pop(); }
+    }
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("dblclick", function () { dx = dy = 0; el.style.setProperty("--dx", "0px"); el.style.setProperty("--dy", "0px"); });
+  }
+
+  /* greeting typewriter */
+  function greet() {
+    var el = $("greet"), from = $("greet-from");
+    from.textContent = "from " + S.city;
+    function finalGreeting() {
+      var h = window.Sky ? Sky.hour : new Date().getHours();
+      return h >= 5 && h < 12 ? "Good Morning" : h >= 12 && h < 17 ? "Good Afternoon" : "Good Evening";
+    }
+    if (X.reduced) { el.textContent = finalGreeting(); return; }
+    var queue = S.hellos.slice(), cur = "";
+    function type(word, cb) {
+      var i = 0;
+      (function t() { if (i <= word.length) { el.textContent = word.slice(0, i++); setTimeout(t, 75 + Math.random() * 50); } else cb(); })();
+    }
+    function erase(cb) {
+      (function e() { var s = el.textContent; if (s.length) { el.textContent = s.slice(0, -1); setTimeout(e, 38); } else cb(); })();
+    }
+    function next() {
+      if (!queue.length) { type(finalGreeting(), function () {}); return; }
+      cur = queue.shift();
+      type(cur, function () { setTimeout(function () { erase(function () { setTimeout(next, 220); }); }, 900); });
+    }
+    setTimeout(next, 500);
+  }
+
+  /* ------------------------------------------------------------ now */
+  function now() {
+    $("now-list").innerHTML = S.now.map(function (n) {
+      return '<dt class="' + (n.hl ? "hl" : "") + '">' + esc(n.k) + "</dt><dd>" + esc(n.v) + "</dd>";
+    }).join("");
+    $("now-list").setAttribute("data-rv", "");
+  }
+
+  /* ------------------------------------------------------------ work */
+  var MOCKS = {
+    pitwall: function () {
+      var nodes = [["Scout", "web intel"], ["Writer", "drafts"], ["Synthesizer", "merges"], ["Strategist", "plans"], ["Fact Verifier", "checks"], ["Self-Improver", "learns"]];
+      return '<div class="mk mk-pw" data-mock="pitwall"><div class="mk-bar"><i></i><i></i><i></i><span>pitwall · campaign run #<em class="pw-run" style="font-style:normal">482</em></span></div>' +
+        '<div class="pw-grid">' + nodes.map(function (n) { return '<div class="pw-n"><i></i><b>' + n[0] + "</b>" + n[1] + "</div>"; }).join("") + "</div>" +
+        '<div class="pw-dna"><b>STYLE DNA</b><span>tone <em>confident \u00b7 warm</em></span><span>vocabulary <em class="pw-voc">1,284 terms</em></span><span>banned <em>\u201cgame-changer\u201d, \u201csynergy\u201d</em></span></div>' +
+        '<div class="pw-loopnote">\u21bb self-improver feeds the next run</div>' +
+        '<div class="pw-meta"><div class="pw-q">quality <u></u><em class="pw-qv">0.71</em></div><div class="pw-log">waiting for brief</div></div></div>';
+    },
+    f1: function () {
+      return '<div class="mk mk-f1" data-mock="f1"><div class="mk-bar"><i></i><i></i><i></i><span><b>F1</b> APEX · race intelligence</span></div>' +
+        '<div class="f1-body"><div class="f1-q"></div><div class="f1-a done"></div><div class="f1-chips"></div><div class="f1-ctx"></div></div>' +
+        '<div class="f1-in">Ask about any race, driver or season…</div></div>';
+    }
+  };
+
+  function work() {
+    var r = X.rng(9);
+    $("cards").innerHTML = S.work.map(function (w, i) {
+      var rot = (i % 2 ? .5 : -.55), tx = 30 + r() * 30;
+      return '<article class="card" data-rv style="--r:' + rot + 'deg">' +
+        '<span class="tape" style="--tx:' + tx.toFixed(0) + '%;--tr:' + (r() * 6 - 3).toFixed(1) + 'deg" aria-hidden="true"></span>' +
+        '<div class="card-media">' + (w.img ? '<img src="' + esc(w.img) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">' : (MOCKS[w.mock] ? MOCKS[w.mock]() : "")) + "</div>" +
+        '<div class="card-body"><span class="card-tag">' + esc(w.tag) + '</span><h3 class="card-ttl">' + esc(w.title) + '</h3><p class="card-line">' + esc(w.line) + '</p><p class="card-desc">' + esc(w.desc) + "</p>" +
+        '<a class="cta" href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(w.cta || "View project") + " <span>→</span></a></div></article>";
+    }).join("");
+    $("arch").innerHTML = S.archives.map(function (a, i) {
+      return '<article class="ac" data-rv style="transition-delay:' + i * 90 + 'ms"><span class="tape" style="--tr:' + (i % 2 ? 2 : -2) + 'deg" aria-hidden="true"></span>' +
+        '<span class="ac-n">' + esc(a.n) + " · " + esc(a.tag) + '</span><h4 class="ac-t">' + esc(a.title) + '</h4><p class="ac-d">' + esc(a.desc) + "</p>" +
+        '<a class="cta" href="' + esc(a.link) + '" target="_blank" rel="noopener">View more <span>→</span></a></article>';
+    }).join("");
+    document.querySelectorAll("[data-mock]").forEach(runMock);
+  }
+
+  function whenVisible(el, on, off) {
+    if (!("IntersectionObserver" in window)) { on(); return; }
+    new IntersectionObserver(function (es) { es[0].isIntersecting ? on() : off && off(); }, { threshold: .25 }).observe(el);
+  }
+
+  function runMock(el) {
+    var kind = el.getAttribute("data-mock"), timer = 0;
+    if (kind === "pitwall") {
+      var nodes = el.querySelectorAll(".pw-n"), log = el.querySelector(".pw-log"), qv = el.querySelector(".pw-qv"), qbar = el.querySelector(".pw-q u"), runEl = el.querySelector(".pw-run");
+      var voc = el.querySelector(".pw-voc"), vocN = 1284;
+      var logs = [
+        "scout: 14 sources pulled, trend found: “final-lap overtakes”",
+        "writer: 3 drafts in Style DNA voice",
+        "synthesizer: merged into 1 thread + 2 posts",
+        "strategist: schedule Tue 7:30 pm on X + LinkedIn",
+        "fact verifier: 6 claims checked, 0 flagged",
+        "self-improver: tone +warm, vocab updated for next run"
+      ];
+      var qs = [.71, .76, .81, .86, .91, .94], i = 0, run = 482;
+      var tick = function () {
+        nodes.forEach(function (n, j) { n.classList.toggle("on", j === i); n.classList.toggle("done", j < i); });
+        log.textContent = logs[i]; qv.textContent = qs[i].toFixed(2); qbar.style.setProperty("--q", (qs[i] * 100) + "%");
+        i++;
+        if (i >= nodes.length) { i = 0; run++; vocN += 7 + (Math.random() * 12 | 0); voc.textContent = vocN.toLocaleString("en-IN") + " terms"; setTimeout(function () { runEl.textContent = run; }, 1300); }
+      };
+      whenVisible(el, function () { if (!timer) { tick(); timer = setInterval(tick, 1500); } }, function () { clearInterval(timer); timer = 0; });
+    }
+    if (kind === "f1") {
+      var q = el.querySelector(".f1-q"), a = el.querySelector(".f1-a"), chips = el.querySelector(".f1-chips"), ctxEl = el.querySelector(".f1-ctx");
+      var convo = [
+        { q: "Who won the 1988 Monaco GP?", a: "Alain Prost, for McLaren. Ayrton Senna was leading by almost a minute until he crashed at Portier on lap 67, handing Prost the win.", c: [["source · 1988 race archive"], ["pgvector · top-k 4"], ["cache miss · 820 ms"]], x: [["0.91", "Monaco GP 1988 · race report"], ["0.88", "Senna, lap 67 · Portier"], ["0.83", "McLaren MP4/4 · season notes"]] },
+        { q: "And who won there in 1989?", a: "Ayrton Senna, also for McLaren, with Prost finishing second.", c: [["source · 1989 race archive"], ["cache hit · 14 ms", "hit"]], x: [["0.97", "semantic cache · near-duplicate query"], ["0.90", "Monaco GP 1989 · race report"]] }
+      ], ci = 0, running = false, stopFlag = false;
+      var play = function () {
+        if (running) return; running = true; stopFlag = false;
+        var c = convo[ci++ % convo.length], k = 0;
+        q.textContent = c.q; a.textContent = ""; a.classList.remove("done"); chips.classList.remove("on"); ctxEl.classList.remove("on");
+        ctxEl.innerHTML = "<div><i>sim</i>retrieved context</div>" + c.x.map(function (x) { return "<div><i>" + x[0] + "</i>" + x[1] + "</div>"; }).join("");
+        chips.innerHTML = c.c.map(function (x) { return '<span class="' + (x[1] || "") + '">' + x[0] + "</span>"; }).join("");
+        setTimeout(function () { ctxEl.classList.add("on"); }, 350);
+        setTimeout(function stream() {
+          if (stopFlag) { running = false; return; }
+          k += 2 + (Math.random() * 3 | 0);
+          a.textContent = c.a.slice(0, k);
+          if (k < c.a.length) setTimeout(stream, 45);
+          else { a.classList.add("done"); chips.classList.add("on"); ctxEl.classList.add("on"); setTimeout(function () { running = false; if (!stopFlag) play(); }, 3600); }
+        }, 1100);
+      };
+      whenVisible(el, play, function () { stopFlag = true; });
+    }
+  }
+
+  /* ------------------------------------------------------------ recognition */
+  function recognition() {
+    $("rec").innerHTML = S.recognition.map(function (r, i) {
+      return '<li data-rv style="transition-delay:' + i * 80 + 'ms"><span class="ri">' + X.icon(r.icon) + "</span><b>" + esc(r.title) + "</b><small>" + esc(r.meta) + "</small></li>";
+    }).join("");
+    $("more-n").textContent = S.otherRecognition.length;
+    var list = $("more-list"), btn = $("more");
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", open);
+      if (open) {
+        list.innerHTML = S.otherRecognition.map(function (o, i) { return '<li style="animation-delay:' + i * 60 + 'ms"><b>' + esc(o.title) + "</b><small>" + esc(o.meta) + "</small></li>"; }).join("");
+        list.hidden = false;
+      } else list.hidden = true;
+      if (window.SFX) SFX.click();
+    });
+  }
+
+  /* ------------------------------------------------------------ me */
+  function me() {
+    var m = S.me;
+    $("me-txt").innerHTML = '<p class="lead">' + esc(m.lead) + "</p>" + m.paras.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    $("me-txt").setAttribute("data-rv", "");
+    $("pol").setAttribute("data-rv", "");
+    var img = $("pol-img"), cv = $("pol-cv"), pol = $("pol"), cap = $("pol-cap"), busy = false, px = false;
+    cap.textContent = m.cap;
+    img.src = m.photo;
+
+    var dith = null;
+    /* pixel version: downsample, build a small palette with k-means, map with a light ordered dither */
+    function dithered() {
+      if (dith) return dith;
+      var w = 44, h = 55, c = document.createElement("canvas"); c.width = w; c.height = h;
+      var g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.drawImage(img, 0, 0, w, h);
+      var d = g.getImageData(0, 0, w, h), a = d.data, n = w * h, K = 12, pal = [], i, k, j;
+      for (k = 0; k < K; k++) { j = Math.floor((k + .5) / K * n) * 4; pal.push([a[j], a[j + 1], a[j + 2]]); }
+      var lab = new Uint8Array(n);
+      for (var it = 0; it < 8; it++) {
+        var sum = pal.map(function () { return [0, 0, 0, 0]; });
+        for (i = 0; i < n; i++) {
+          var best = 0, bd = 1e9;
+          for (k = 0; k < K; k++) { var dr = a[i * 4] - pal[k][0], dg = a[i * 4 + 1] - pal[k][1], db = a[i * 4 + 2] - pal[k][2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = k; } }
+          lab[i] = best; sum[best][0] += a[i * 4]; sum[best][1] += a[i * 4 + 1]; sum[best][2] += a[i * 4 + 2]; sum[best][3]++;
+        }
+        pal = pal.map(function (p, q) { var s = sum[q]; return s[3] ? [s[0] / s[3], s[1] / s[3], s[2] / s[3]] : p; });
+      }
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        i = y * w + x;
+        var off = (X.bayer(x, y) - .5) * 26, r0 = a[i * 4] + off, g0 = a[i * 4 + 1] + off, b0 = a[i * 4 + 2] + off, bi = 0, bv = 1e9;
+        for (k = 0; k < K; k++) { var e1 = r0 - pal[k][0], e2 = g0 - pal[k][1], e3 = b0 - pal[k][2], ev = e1 * e1 + e2 * e2 + e3 * e3; if (ev < bv) { bv = ev; bi = k; } }
+        a[i * 4] = pal[bi][0]; a[i * 4 + 1] = pal[bi][1]; a[i * 4 + 2] = pal[bi][2];
+      }
+      g.putImageData(d, 0, 0);
+      return (dith = c);
+    }
+    function frame(b) {
+      var ctx;
+      if (b === "d") { var s = dithered(); cv.width = s.width; cv.height = s.height; ctx = cv.getContext("2d"); ctx.drawImage(s, 0, 0); return; }
+      cv.width = Math.max(4, Math.round(640 / b)); cv.height = Math.max(5, Math.round(800 / b));
+      ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    }
+    function toggle() {
+      if (busy || !img.complete) return; busy = true;
+      var seq = px ? ["d", 12, 8, 5, 3, 2] : [2, 3, 5, 8, 12, "d"];
+      if (X.reduced) seq = px ? [] : ["d"];
+      pol.classList.add("pxl");
+      var i = 0;
+      (function step() {
+        if (i < seq.length) { frame(seq[i++]); setTimeout(step, 70); return; }
+        px = !px; busy = false;
+        if (!px) pol.classList.remove("pxl");
+        cap.textContent = px ? m.capPx : m.cap;
+        if (window.SFX) SFX.pop();
+      })();
+    }
+    $("pol-btn").addEventListener("click", toggle);
+  }
+
+  /* ------------------------------------------------------------ footer */
+  function footer() {
+    var F = S.footer, L = S.links;
+    $("f-with").innerHTML = esc(F.madeWith[0]) + "<br>" + esc(F.madeWith[1]) + ' <span class="hrt">' + X.icon("heart") + "</span>";
+    $("f-in").innerHTML = esc(F.madeIn[0]) + "<br>" + esc(F.madeIn[1]);
+    $("f-find").innerHTML = '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:' + esc(L.email) + '">Email</a> · <a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub</a><br>' +
+      '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a> · <a href="#top">Back to top ↑</a>';
+    $("f-credit").innerHTML = "Press <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Click the garden to plant a flower. " + esc(F.credit) + ".";
+    $("contact").setAttribute("data-rv", "");
+  }
+
+  /* ------------------------------------------------------------ tooltips */
+  function tips() {
+    var tip = $("tip"), cur = null;
+    function show(el) {
+      cur = el; tip.textContent = el.getAttribute("data-tip"); tip.hidden = false;
+      var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      var x = Math.max(10, Math.min(innerWidth - tw - 10, r.left + r.width / 2 - tw / 2)), y = r.top - th - 10;
+      if (y < 10) y = r.bottom + 10;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    }
+    function hide() { cur = null; tip.hidden = true; }
+    document.querySelectorAll("[data-tip]").forEach(function (el) {
+      el.addEventListener("mouseenter", function () { show(el); });
+      el.addEventListener("mouseleave", hide);
+      el.addEventListener("focus", function () { show(el); });
+      el.addEventListener("blur", hide);
+      el.addEventListener("click", function () { cur === el ? hide() : show(el); });
+    });
+    addEventListener("scroll", function () { if (cur) hide(); }, { passive: true });
+  }
+
+  /* ------------------------------------------------------------ rail + reveal */
+  function rail() {
+    var links = document.querySelectorAll(".rail a");
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-s") === e.target.id); });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    ["now", "work", "recognition", "me"].forEach(function (id) { io.observe($(id)); });
+    var heroIo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) links.forEach(function (a) { a.classList.remove("on"); }); }, { rootMargin: "-40% 0px -55% 0px" });
+    heroIo.observe(document.querySelector(".hero"));
+  }
+  function reveal() {
+    document.querySelectorAll(".sh, .reel").forEach(function (el) { el.setAttribute("data-rv", ""); });
+    var els = document.querySelectorAll("[data-rv]");
+    if (!("IntersectionObserver" in window) || X.reduced) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (e) { io.observe(e); });
+  }
+
+  /* ------------------------------------------------------------ cord */
+  function cord() {
+    var el = $("cord"), lbl = el.querySelector(".cord-lbl"), tipEl = $("cord-tip");
+    el.querySelector(".cord-knob").innerHTML = X.icon("knob");
+    var REST = 78, y = 0, v = 0, raf = 0, drag = null;
+    function rest() { REST = parseFloat(getComputedStyle(el).getPropertyValue("--rest")) || 78; set(); }
+    addEventListener("resize", rest);
+    function set() { el.style.setProperty("--cy", (REST + y) + "px"); }
+    function sync() {
+      var open = Sky.open;
+      el.setAttribute("aria-pressed", open);
+      el.setAttribute("aria-label", open ? "Close the window: hide the live sky" : "Open the window: show the live sky");
+      lbl.textContent = open ? "Close window" : "Open window";
+      tipEl.innerHTML = Sky.describe() + "<br>Pull the cord to " + (open ? "close" : "open") + " the window.";
+    }
+    function spring() {
+      raf = 0;
+      v += -y * .18; v *= .78; y += v;
+      if (Math.abs(y) < .3 && Math.abs(v) < .3) { y = 0; v = 0; set(); return; }
+      set(); raf = requestAnimationFrame(spring);
+    }
+    function release() { if (!raf) raf = requestAnimationFrame(spring); }
+    function toggle() {
+      Sky.setOpen(!Sky.open); store.set("kv-sky", Sky.open ? "on" : "off");
+      if (window.SFX) SFX.cord(Sky.open);
+      el.classList.remove("nudge");
+    }
+    el.addEventListener("pointerdown", function (e) {
+      drag = { y0: e.clientY, max: 0 }; el.setPointerCapture(e.pointerId);
+      cancelAnimationFrame(raf); raf = 0;
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var d = Math.max(0, e.clientY - drag.y0);
+      y = 70 * (1 - Math.exp(-d / 70)); // rubber band
+      drag.max = Math.max(drag.max, d); set();
+    });
+    function up() {
+      if (!drag) return;
+      var pulled = drag.max; drag = null;
+      if (pulled < 6) { y = 0; v = 14; }   // a plain click: little tug
+      toggle(); release();
+    }
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", function () { drag = null; release(); });
+    el.addEventListener("click", function (e) { if (e.detail === 0) { v = 14; toggle(); release(); } }); // keyboard
+    Sky.on(sync);
+    if (store.get("kv-sky") === "off") Sky.setOpen(false);
+    el.classList.add("nudge");
+    rest(); sync();
+    return toggle;
+  }
+
+  /* ------------------------------------------------------------ music */
+  function music() {
+    var b = $("tune"), s = $("tune-s");
+    $("tune-l").textContent = S.music.label;
+    $("tune-i").innerHTML = X.icon("record");
+    function toggle() {
+      var on = Music.toggle();
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? "Pause lo-fi music" : "Play lo-fi music");
+      s.textContent = on ? "Pause" : "Play";
+    }
+    b.addEventListener("click", toggle);
+    return toggle;
+  }
+
+  /* ------------------------------------------------------------ blueprint */
+  function blueprint() {
+    var on = document.documentElement.classList.toggle("bp");
+    document.querySelectorAll(".sec, .hero, .card, .ac, .pol, .foot").forEach(function (el) {
+      if (on) el.setAttribute("data-bp", Math.round(el.offsetWidth) + " × " + Math.round(el.offsetHeight));
+      else el.removeAttribute("data-bp");
+    });
+    toast(on ? "Blueprint mode on · press B to exit" : "Blueprint mode off");
+  }
+
+  /* ------------------------------------------------------------ boot */
+  function boot() {
+    header(); hero(); now(); work(); recognition(); me(); footer();
+    Sky.init();
+    var toggleSky = cord(), toggleMusic = music();
+    greet(); tips(); rail(); reveal();
+    Reel.init(); Garden.init();
+
+    var go = function () { document.querySelector(".hero").classList.add("in"); $("h1").classList.add("in"); };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(go); });
+    setTimeout(go, 1200);
+
+    addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+      var k = e.key.toLowerCase();
+      if (k === "b") blueprint();
+      else if (k === "m") toggleMusic();
+      else if (k === "s") { toggleSky(); toast(Sky.open ? "Window open" : "Window closed"); }
+    });
+
+    if (!/^#/.test(location.hash)) scrollTo(0, 0);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
