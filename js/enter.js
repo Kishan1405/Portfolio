@@ -24,7 +24,7 @@
     el.innerHTML =
       '<canvas class="enter-cv" aria-hidden="true"></canvas>' +
       '<div class="enter-in">' +
-        '<div class="enter-av">' + X.icon("avatar") + "</div>" +
+        '<div class="enter-av"><img src="assets/avatar.png" alt="" width="120" height="120"></div>' +
         '<p class="enter-nm">' + S.name + "</p>" +
         '<p class="enter-role">' + S.role + " · " + S.city + "</p>" +
         '<pre class="enter-log" aria-hidden="true"></pre>' +

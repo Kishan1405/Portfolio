@@ -12,7 +12,7 @@
 
   /* ------------------------------------------------------------ header */
   function header() {
-    $("brand-av").innerHTML = X.icon("avatar");
+    $("brand-av").innerHTML = '<img src="assets/avatar.png" alt="" width="36" height="36">';
     $("brand-nm").textContent = S.name;
     var L = S.links;
     $("toplinks").innerHTML =

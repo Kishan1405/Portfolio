@@ -48,5 +48,5 @@ js/trail.js       data-bit cursor trail
 js/music.js       generative music + sound effects
 js/enter.js       pixel enter screen
 js/main.js        rendering + interactions
-assets/           photo, resume, favicon
+assets/           photo, pixel avatar, resume, icons
 ```
