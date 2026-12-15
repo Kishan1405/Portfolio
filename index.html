@@ -4,10 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kishan Viradiya · AI/ML Engineer</title>
-<meta name="description" content="Kishan Viradiya, AI/ML Engineer from Rajkot. Multi-agent systems, RAG pipelines and real-time AI products.">
+<meta name="description" content="Kishan Viradiya is an AI/ML engineer from Rajkot, India. He builds multi-agent systems, RAG pipelines and real-time AI products. Portfolio, case studies and contact.">
+<meta name="author" content="Kishan Viradiya">
+<link rel="canonical" href="https://kishanviradiya.vercel.app/">
+
+<!-- link previews (WhatsApp, LinkedIn, X, Slack, iMessage) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kishan Viradiya">
+<meta property="og:url" content="https://kishanviradiya.vercel.app/">
 <meta property="og:title" content="Kishan Viradiya · AI/ML Engineer">
-<meta property="og:description" content="Multi-agent systems, RAG pipelines and real-time AI products.">
-<meta property="og:image" content="assets/kishan.jpg">
+<meta property="og:description" content="Builds agents that run whole pipelines, grounds LLMs in real data, and ships to real users. Multi-agent systems, RAG and real-time AI.">
+<meta property="og:image" content="https://kishanviradiya.vercel.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kishan Viradiya, AI/ML Engineer. A pixel-art sky above a garden of little AI bots.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kishan Viradiya · AI/ML Engineer">
+<meta name="twitter:description" content="Builds agents that run whole pipelines, grounds LLMs in real data, and ships to real users.">
+<meta name="twitter:image" content="https://kishanviradiya.vercel.app/assets/og.png">
+<meta name="twitter:image:alt" content="Kishan Viradiya, AI/ML Engineer. A pixel-art sky above a garden of little AI bots.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Kishan Viradiya","url":"https://kishanviradiya.vercel.app/","image":"https://kishanviradiya.vercel.app/assets/avatar.png","jobTitle":"AI/ML Engineer","description":"AI/ML engineer from Rajkot, India. Builds multi-agent systems, RAG pipelines and real-time AI products.","address":{"@type":"PostalAddress","addressLocality":"Rajkot","addressRegion":"Gujarat","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Atmiya University"},"sameAs":["https://www.linkedin.com/in/kishanviradiya","https://github.com/Kishan1405"],"knowsAbout":["Machine learning","Multi-agent systems","Retrieval-augmented generation","Large language models","Python","PyTorch"]}
+</script>
 <meta name="theme-color" id="theme-color" content="#F2F1EE">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -39,8 +57,10 @@ if(t==="dark"){document.documentElement.classList.add("dark");document.getElemen
 <nav class="rail" aria-label="Sections">
   <a href="#now" data-s="now"><i></i>Now</a>
   <a href="#work" data-s="work"><i></i>Work</a>
+  <a href="#journey" data-s="journey"><i></i>Journey</a>
   <a href="#recognition" data-s="recognition"><i></i>Recognition</a>
   <a href="#me" data-s="me"><i></i>Me</a>
+  <a href="#contact" data-s="contact"><i></i>Contact</a>
 </nav>
 
 <div class="page">
@@ -68,6 +88,12 @@ if(t==="dark"){document.documentElement.classList.add("dark");document.getElemen
       <div class="cards" id="cards"></div>
       <h3 class="sh sh-sub"><span>From the archives</span></h3>
       <div class="arch" id="arch"></div>
+    </section>
+
+    <section class="wrap sec" id="journey" aria-label="Journey">
+      <h2 class="sh"><span class="sh-i" data-icon="flag"></span><span>Journey</span></h2>
+      <ul class="jr-legend" id="jr-legend" aria-label="Legend"></ul>
+      <div class="jr" id="jr"></div>
     </section>
 
     <section class="wrap sec" id="recognition" aria-label="Recognition">
@@ -101,9 +127,21 @@ if(t==="dark"){document.documentElement.classList.add("dark");document.getElemen
         <p class="reel-cap" id="reel-cap"><span class="reel-cur" data-icon="cursor"></span><span id="reel-txt">Hover over a frame to see the story behind it</span></p>
       </div>
     </section>
+    <section class="wrap sec" id="contact" aria-label="Contact">
+      <h2 class="sh"><span class="sh-i" data-icon="mail"></span><span>Contact</span></h2>
+      <div class="ct">
+        <span class="ct-mail" id="ct-mail" aria-hidden="true"></span>
+        <p class="ct-status" id="ct-status"></p>
+        <h3 class="ct-h" id="ct-h"></h3>
+        <p class="ct-p" id="ct-p"></p>
+        <div class="ct-btns" id="ct-btns"></div>
+        <p class="ct-links" id="ct-links"></p>
+        <p class="ct-meta" id="ct-meta"></p>
+      </div>
+    </section>
   </main>
 
-  <footer class="wrap foot" id="contact">
+  <footer class="wrap foot" id="foot">
     <div><h4>Made with</h4><p id="f-with"></p></div>
     <div><h4>Made in</h4><p id="f-in"></p></div>
     <div><h4>Find me</h4><p id="f-find"></p></div>
@@ -119,6 +157,15 @@ if(t==="dark"){document.documentElement.classList.add("dark");document.getElemen
   <span class="tune-nudge" aria-hidden="true">&#9834; tap anywhere for sound</span>
 </button>
 
+<noscript>
+  <div style="position:relative;z-index:5;max-width:640px;margin:0 auto;padding:120px 24px;font:17px/1.6 system-ui,sans-serif;color:#16171A">
+    <h1 style="font-size:40px;margin:0 0 8px">Kishan Viradiya</h1>
+    <p>AI/ML engineer from Rajkot, India. I build multi-agent systems, RAG pipelines and real-time AI products.</p>
+    <p><a href="https://www.linkedin.com/in/kishanviradiya">LinkedIn</a> · <a href="https://github.com/Kishan1405">GitHub</a> · <a href="assets/Kishan_Viradiya_Resume.pdf">Resume</a></p>
+    <p style="color:#5C5F66">This portfolio is interactive and needs JavaScript to run.</p>
+  </div>
+</noscript>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
@@ -130,6 +177,9 @@ if(t==="dark"){document.documentElement.classList.add("dark");document.getElemen
 <script src="js/trail.js"></script>
 <script src="js/music.js"></script>
 <script src="js/enter.js"></script>
+<script src="js/mocks.js"></script>
+<script src="js/journey.js"></script>
+<script src="js/cases.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

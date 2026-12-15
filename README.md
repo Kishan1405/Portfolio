@@ -12,6 +12,10 @@ Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, C
 - **Hero**: italic headline phrases with hover notes, draggable sticker tags, timeline ruler.
 - **Section rail** with scroll-spy (desktop).
 - **Live project mocks**: animated PitWall agent pipeline and F1 Apex streaming RAG chat.
+- **Case studies**: each project opens a full case study over the page (`#/work/pitwall`, `#/work/f1-apex`): overview, problem, an interactive pipeline diagram you can hover or tap (F1 Apex has a cache hit and a cache miss path), key decisions, stats and stack. Deep-linkable, back button and `Esc` work, and the music and sky keep going. Switches with a pixel-block wipe.
+- **Journey**: a pixel career map. A little avatar walks down the path as you scroll and lights each stop (work, community, education, certificates).
+- **Contact**: availability status, copy-email button (with fallback), live local time, and links.
+- **Link previews**: Open Graph and Twitter cards with a branded `assets/og.png`, canonical URL, JSON-LD, `robots.txt` and `sitemap.xml`.
 - **Pixel portrait**: the photo starts as pixel art (k-means palette + dither); click to reveal the full photo.
 - **Film reel**: procedural pixel scenes that wind sideways as you scroll, drag or use arrow keys. Hover a frame for its story.
 - **Data-bit cursor trail**: pixel 0s and 1s fall off the cursor.
@@ -22,8 +26,10 @@ Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, C
 - Responsive, keyboard accessible, respects `prefers-reduced-motion`.
 
 ## Edit content
-All text lives in [`js/data.js`](js/data.js): headline, traits, projects, recognition, bio, film-reel stories, links.
-- Real project screenshots: add `img: "assets/your-shot.png"` to a `work` item; it replaces the animated mock.
+All text lives in [`js/data.js`](js/data.js): headline, traits, projects, case studies (`cases`), career map (`journey`), contact copy (`contact`), recognition, bio, film-reel stories, links.
+- Real project screenshots: add `img: "assets/your-shot.png"` to a `work` item to replace the animated card mock, and `shots: [{ src, alt, cap }]` to a case study to show a gallery on its page.
+- Real repo or demo links: edit `link` on a `work` item and `links` on its case study.
+- If you change the domain, update the URLs in `index.html` (canonical, `og:`/`twitter:` tags, JSON-LD), `robots.txt` and `sitemap.xml`.
 - Photo: `assets/kishan.jpg` (portrait 4:5). Resume: `assets/Kishan_Viradiya_Resume.pdf`.
 - City and weather: `city` and `geo` in `data.js`.
 
@@ -48,6 +54,9 @@ js/garden.js      AI garden, data centres, data bucket
 js/trail.js       data-bit cursor trail
 js/music.js       generative music + sound effects
 js/enter.js       pixel enter screen
+js/mocks.js       animated project screens
+js/cases.js       case study reader, router, flow diagram
+js/journey.js     career map
 js/main.js        rendering + interactions
-assets/           photo, pixel avatar, resume, icons
+assets/           photo, pixel avatar, link-preview image, resume, icons
 ```

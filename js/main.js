@@ -113,90 +113,26 @@
   }
 
   /* ------------------------------------------------------------ work */
-  var MOCKS = {
-    pitwall: function () {
-      var nodes = [["Scout", "web intel"], ["Writer", "drafts"], ["Synthesizer", "merges"], ["Strategist", "plans"], ["Fact Verifier", "checks"], ["Self-Improver", "learns"]];
-      return '<div class="mk mk-pw" data-mock="pitwall"><div class="mk-bar"><i></i><i></i><i></i><span>pitwall · campaign run #<em class="pw-run" style="font-style:normal">482</em></span></div>' +
-        '<div class="pw-grid">' + nodes.map(function (n) { return '<div class="pw-n"><i></i><b>' + n[0] + "</b>" + n[1] + "</div>"; }).join("") + "</div>" +
-        '<div class="pw-dna"><b>STYLE DNA</b><span>tone <em>confident \u00b7 warm</em></span><span>vocabulary <em class="pw-voc">1,284 terms</em></span><span>banned <em>\u201cgame-changer\u201d, \u201csynergy\u201d</em></span></div>' +
-        '<div class="pw-loopnote">\u21bb self-improver feeds the next run</div>' +
-        '<div class="pw-meta"><div class="pw-q">quality <u></u><em class="pw-qv">0.71</em></div><div class="pw-log">waiting for brief</div></div></div>';
-    },
-    f1: function () {
-      return '<div class="mk mk-f1" data-mock="f1"><div class="mk-bar"><i></i><i></i><i></i><span><b>F1</b> APEX · race intelligence</span></div>' +
-        '<div class="f1-body"><div class="f1-q"></div><div class="f1-a done"></div><div class="f1-chips"></div><div class="f1-ctx"></div></div>' +
-        '<div class="f1-in">Ask about any race, driver or season…</div></div>';
-    }
-  };
-
   function work() {
     var r = X.rng(9);
     $("cards").innerHTML = S.work.map(function (w, i) {
       var rot = (i % 2 ? .5 : -.55), tx = 30 + r() * 30;
       return '<article class="card" data-rv style="--r:' + rot + 'deg">' +
         '<span class="tape" style="--tx:' + tx.toFixed(0) + '%;--tr:' + (r() * 6 - 3).toFixed(1) + 'deg" aria-hidden="true"></span>' +
-        '<div class="card-media">' + (w.img ? '<img src="' + esc(w.img) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">' : (MOCKS[w.mock] ? MOCKS[w.mock]() : "")) + "</div>" +
+        '<div class="card-media">' + (w.img ? '<img src="' + esc(w.img) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">' : (window.Mocks ? Mocks.html(w.mock) : "")) + "</div>" +
         '<div class="card-body"><span class="card-tag">' + esc(w.tag) + '</span><h3 class="card-ttl">' + esc(w.title) + '</h3><p class="card-line">' + esc(w.line) + '</p><p class="card-desc">' + esc(w.desc) + "</p>" +
-        '<a class="cta" href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(w.cta || "View project") + " <span>→</span></a></div></article>";
+        '<div class="card-ctas">' + (w["case"]
+          ? '<a class="cta cta-case" href="#/work/' + esc(w["case"]) + '" data-case="' + esc(w["case"]) + '">' + esc(w.cta || "View case study") + " <span>→</span></a>" +
+            '<a class="cta2" href="' + esc(w.link) + '" target="_blank" rel="noopener">GitHub ↗</a>'
+          : '<a class="cta" href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(w.cta || "View project") + " <span>→</span></a>") +
+        "</div></div></article>";
     }).join("");
     $("arch").innerHTML = S.archives.map(function (a, i) {
       return '<article class="ac" data-rv style="transition-delay:' + i * 90 + 'ms"><span class="tape" style="--tr:' + (i % 2 ? 2 : -2) + 'deg" aria-hidden="true"></span>' +
         '<span class="ac-n">' + esc(a.n) + " · " + esc(a.tag) + '</span><h4 class="ac-t">' + esc(a.title) + '</h4><p class="ac-d">' + esc(a.desc) + "</p>" +
         '<a class="cta" href="' + esc(a.link) + '" target="_blank" rel="noopener">View more <span>→</span></a></article>';
     }).join("");
-    document.querySelectorAll("[data-mock]").forEach(runMock);
-  }
-
-  function whenVisible(el, on, off) {
-    if (!("IntersectionObserver" in window)) { on(); return; }
-    new IntersectionObserver(function (es) { es[0].isIntersecting ? on() : off && off(); }, { threshold: .25 }).observe(el);
-  }
-
-  function runMock(el) {
-    var kind = el.getAttribute("data-mock"), timer = 0;
-    if (kind === "pitwall") {
-      var nodes = el.querySelectorAll(".pw-n"), log = el.querySelector(".pw-log"), qv = el.querySelector(".pw-qv"), qbar = el.querySelector(".pw-q u"), runEl = el.querySelector(".pw-run");
-      var voc = el.querySelector(".pw-voc"), vocN = 1284;
-      var logs = [
-        "scout: 14 sources pulled, trend found: “final-lap overtakes”",
-        "writer: 3 drafts in Style DNA voice",
-        "synthesizer: merged into 1 thread + 2 posts",
-        "strategist: schedule Tue 7:30 pm on X + LinkedIn",
-        "fact verifier: 6 claims checked, 0 flagged",
-        "self-improver: tone +warm, vocab updated for next run"
-      ];
-      var qs = [.71, .76, .81, .86, .91, .94], i = 0, run = 482;
-      var tick = function () {
-        nodes.forEach(function (n, j) { n.classList.toggle("on", j === i); n.classList.toggle("done", j < i); });
-        log.textContent = logs[i]; qv.textContent = qs[i].toFixed(2); qbar.style.setProperty("--q", (qs[i] * 100) + "%");
-        i++;
-        if (i >= nodes.length) { i = 0; run++; vocN += 7 + (Math.random() * 12 | 0); voc.textContent = vocN.toLocaleString("en-IN") + " terms"; setTimeout(function () { runEl.textContent = run; }, 1300); }
-      };
-      whenVisible(el, function () { if (!timer) { tick(); timer = setInterval(tick, 1500); } }, function () { clearInterval(timer); timer = 0; });
-    }
-    if (kind === "f1") {
-      var q = el.querySelector(".f1-q"), a = el.querySelector(".f1-a"), chips = el.querySelector(".f1-chips"), ctxEl = el.querySelector(".f1-ctx");
-      var convo = [
-        { q: "Who won the 1988 Monaco GP?", a: "Alain Prost, for McLaren. Ayrton Senna was leading by almost a minute until he crashed at Portier on lap 67, handing Prost the win.", c: [["source · 1988 race archive"], ["pgvector · top-k 4"], ["cache miss · 820 ms"]], x: [["0.91", "Monaco GP 1988 · race report"], ["0.88", "Senna, lap 67 · Portier"], ["0.83", "McLaren MP4/4 · season notes"]] },
-        { q: "And who won there in 1989?", a: "Ayrton Senna, also for McLaren, with Prost finishing second.", c: [["source · 1989 race archive"], ["cache hit · 14 ms", "hit"]], x: [["0.97", "semantic cache · near-duplicate query"], ["0.90", "Monaco GP 1989 · race report"]] }
-      ], ci = 0, running = false, stopFlag = false;
-      var play = function () {
-        if (running) return; running = true; stopFlag = false;
-        var c = convo[ci++ % convo.length], k = 0;
-        q.textContent = c.q; a.textContent = ""; a.classList.remove("done"); chips.classList.remove("on"); ctxEl.classList.remove("on");
-        ctxEl.innerHTML = "<div><i>sim</i>retrieved context</div>" + c.x.map(function (x) { return "<div><i>" + x[0] + "</i>" + x[1] + "</div>"; }).join("");
-        chips.innerHTML = c.c.map(function (x) { return '<span class="' + (x[1] || "") + '">' + x[0] + "</span>"; }).join("");
-        setTimeout(function () { ctxEl.classList.add("on"); }, 350);
-        setTimeout(function stream() {
-          if (stopFlag) { running = false; return; }
-          k += 2 + (Math.random() * 3 | 0);
-          a.textContent = c.a.slice(0, k);
-          if (k < c.a.length) setTimeout(stream, 45);
-          else { a.classList.add("done"); chips.classList.add("on"); ctxEl.classList.add("on"); setTimeout(function () { running = false; if (!stopFlag) play(); }, 3600); }
-        }, 1100);
-      };
-      whenVisible(el, play, function () { stopFlag = true; });
-    }
+    if (window.Mocks) document.querySelectorAll("[data-mock]").forEach(Mocks.run);
   }
 
   /* ------------------------------------------------------------ recognition */
@@ -292,7 +228,7 @@
     $("f-find").innerHTML = '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:' + esc(L.email) + '">Email</a> · <a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub</a><br>' +
       '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a> · <a href="#top">Back to top ↑</a>';
     $("f-credit").innerHTML = "Press <kbd>D</kbd> for dark mode, <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Hover the garden to water the bots with data (do not overfeed them).<br><span class=\"by\">" + esc(F.credit) + "</span>";
-    $("contact").setAttribute("data-rv", "");
+    $("foot").setAttribute("data-rv", "");
   }
 
   /* ------------------------------------------------------------ tooltips */
@@ -326,7 +262,7 @@
         links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-s") === e.target.id); });
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    ["now", "work", "recognition", "me"].forEach(function (id) { io.observe($(id)); });
+    ["now", "work", "journey", "recognition", "me", "contact"].forEach(function (id) { io.observe($(id)); });
     var heroIo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) links.forEach(function (a) { a.classList.remove("on"); }); }, { rootMargin: "-40% 0px -55% 0px" });
     heroIo.observe(document.querySelector(".hero"));
   }
@@ -431,11 +367,11 @@
     var garden = $("garden"), queued = false;
     function lift() {
       queued = false;
-      var over = Math.max(0, innerHeight - garden.getBoundingClientRect().top);
+      var over = document.documentElement.classList.contains("case-open") ? 0 : Math.max(0, innerHeight - garden.getBoundingClientRect().top);
       b.style.setProperty("--lift", Math.round(over) + "px");
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(lift); } }
-    addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); lift();
+    addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); document.addEventListener("kv-case", queue); lift();
 
     var evs = ["pointerdown", "mousedown", "touchend", "keydown", "click"];
     function done() { evs.forEach(function (ev) { removeEventListener(ev, unlock, true); }); }
@@ -476,6 +412,7 @@
       html.classList.add("theming");                // snap colours, no fades, so the reveal stays crisp
       html.classList.toggle("dark", dark);
       paint();
+      document.dispatchEvent(new Event("kv-theme"));
       if (window.Sky && Sky.setTheme) Sky.setTheme();
       if (window.Garden && Garden.setTheme) Garden.setTheme();
       if (window.Music) { Music.setTrack(dark ? "night" : "day"); if (Music.onlabel) Music.onlabel(); }
@@ -509,7 +446,57 @@
       if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow);
     }
     paint();
+    window.Theme = { toggle: toggle };
     return toggle;
+  }
+
+  /* ------------------------------------------------------------ contact */
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:-100px;opacity:0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(); } t.remove();
+    });
+  }
+  function contact() {
+    var C = S.contact, L = S.links;
+    var st = $("ct-status");
+    if (C.open) st.innerHTML = '<i class="led" aria-hidden="true"></i><span>' + esc(C.status) + "</span>"; else st.hidden = true;
+    $("ct-h").innerHTML = C.title.map(function (p) { return typeof p === "string" ? esc(p) : "<em>" + esc(p.i) + "</em>"; }).join("");
+    $("ct-p").textContent = C.blurb;
+    $("ct-mail").innerHTML = X.icon("mailBig");
+    $("ct-btns").innerHTML =
+      '<button type="button" class="btn pri" id="ct-copy"><span class="bi">' + X.icon("copy") + '</span><span class="bl">Copy email</span></button>' +
+      '<a class="btn" data-act="mail" href="mailto:' + esc(L.email) + '"><span class="bi">' + X.icon("mail") + '</span><span>Email me</span></a>';
+    $("ct-links").innerHTML =
+      '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+      '<a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
+      '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume ↓</a>';
+    ["ct-status", "ct-h", "ct-p", "ct-btns", "ct-links", "ct-meta"].forEach(function (id) { $(id).setAttribute("data-rv", ""); });
+
+    var btn = $("ct-copy"), bl = btn.querySelector(".bl"), bi = btn.querySelector(".bi"), tm = 0;
+    btn.addEventListener("click", function () {
+      function done(ok) {
+        clearTimeout(tm);
+        btn.classList.toggle("ok", ok);
+        bl.textContent = ok ? "Copied" : "Copy failed";
+        bi.innerHTML = ok ? X.icon("check") : X.icon("copy");
+        toast(ok ? "Email copied to clipboard" : "Could not copy. Use the Email me button instead.");
+        if (ok && window.SFX) SFX.pop();
+        tm = setTimeout(function () { btn.classList.remove("ok"); bl.textContent = "Copy email"; bi.innerHTML = X.icon("copy"); }, 2200);
+      }
+      copyText(L.email).then(function () { done(true); }, function () { done(false); });
+    });
+
+    var meta = $("ct-meta");
+    function clock() {
+      var t = "";
+      try { t = new Intl.DateTimeFormat("en-IN", { timeZone: S.geo.tz, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date()).toLowerCase(); } catch (e) {}
+      meta.textContent = S.city + ", India" + (t ? " · " + t + " " + (S.geo.tzLabel || "") : "");
+    }
+    clock(); setInterval(clock, 20000);
   }
 
   /* ------------------------------------------------------------ blueprint */
@@ -525,10 +512,13 @@
   /* ------------------------------------------------------------ boot */
   function boot() {
     header(); hero(); now(); work(); recognition(); me(); footer();
+    if (window.Journey) Journey.init();
+    contact();
     Sky.init();
     var toggleSky = cord(), toggleMusic = music(), toggleTheme = theme();
     Enter.on(greet); tips(); rail(); reveal();
     Reel.init(); Garden.init();
+    if (window.Cases) Cases.init();
 
     var go = function () { document.querySelector(".hero").classList.add("in"); $("h1").classList.add("in"); };
     Enter.on(function () {

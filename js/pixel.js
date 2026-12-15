@@ -19,8 +19,12 @@
     d: "#A66C49", // skin shadow
     e: "#1B1B1F",
     c: "#3A3D44", // suit
-    t: "#24262B"  // tie
+    t: "#24262B", // tie
+    K: "#16171A", // ink that never flips with the theme
+    W: "var(--paper)" // paper white (cream in dark mode)
   };
+
+  function fillAttr(c) { return c.indexOf("var(") === 0 ? 'style="fill:' + c + '"' : 'fill="' + c + '"'; }
 
   /* rows: array of equal-length strings, "." = transparent. */
   function sprite(rows, pal, cls) {
@@ -33,7 +37,7 @@
         if (ch === "." || ch === " ") { x++; continue; }
         var run = 1;
         while (x + run < w && row[x + run] === ch) run++;
-        out += '<rect x="' + x + '" y="' + y + '" width="' + run + '" height="1" fill="' + (ch === "k" ? "currentColor" : (pal[ch] || PAL[ch] || "#000")) + '"/>';
+        out += '<rect x="' + x + '" y="' + y + '" width="' + run + '" height="1" ' + fillAttr(ch === "k" ? "currentColor" : (pal[ch] || PAL[ch] || "#000")) + "/>";
         x += run;
       }
     }
@@ -177,6 +181,99 @@
       ".bbbbb.",
       "..bbb..",
       "...b..."
+    ],
+    flag: [
+      "kkkkkkkk....",
+      "kbbbbbbkk...",
+      "kbbbbbbbbk..",
+      "kbbbbbbkk...",
+      "kkkkkkkk....",
+      "k...........",
+      "k...........",
+      "k...........",
+      "k...........",
+      "kkk........."
+    ],
+    cap: [
+      ".....kk.....",
+      "...kkkkkk...",
+      ".kkkkkkkkkk.",
+      "kkkkkkkkkkkk",
+      ".kkkkkkkkkk.",
+      "...kk..kk...",
+      "...kkkkkk...",
+      "....kkkk...."
+    ],
+    mic: [
+      "....kkkk....",
+      "...kbbbbk...",
+      "...kbbbbk...",
+      "...kbbbbk...",
+      "...kbbbbk...",
+      ".k..kkkk..k.",
+      ".kk......kk.",
+      "..kkkkkkkk..",
+      ".....kk.....",
+      "....kkkk...."
+    ],
+    mail: [
+      "kkkkkkkkkkkk",
+      "kk........kk",
+      "k.kk....kk.k",
+      "k...kkkk...k",
+      "k..........k",
+      "k..........k",
+      "kkkkkkkkkkkk"
+    ],
+    mailBig: [
+      "KKKKKKKKKKKKKKKK",
+      "KWWWWWWWWWWWWWWK",
+      "KKWWWWWWWWWWWWKK",
+      "KWKKWWWWWWWWKKWK",
+      "KWWWKKWWWWKKWWWK",
+      "KWWWWWKrrKWWWWWK",
+      "KWWWWWWWWWWWWWWK",
+      "KWWWWWWWWWWWWWWK",
+      "KKKKKKKKKKKKKKKK"
+    ],
+    copy: [
+      "kkkkkkk....",
+      "k.....k....",
+      "k..kkkkkkk.",
+      "k..k.....k.",
+      "k..k.....k.",
+      "kkkk.....k.",
+      "...k.....k.",
+      "...k.....k.",
+      "...kkkkkkk."
+    ],
+    check: [
+      "........GG",
+      ".......GGG",
+      "G.....GGG.",
+      "GG...GGG..",
+      "GGG.GGG...",
+      ".GGGGG....",
+      "..GGG.....",
+      "...G......"
+    ],
+    arrowL: [
+      "...k....",
+      "..kk....",
+      ".kkkkkkk",
+      "kkkkkkkk",
+      ".kkkkkkk",
+      "..kk....",
+      "...k...."
+    ],
+    arrowR: [
+      "....k...",
+      "....kk..",
+      "kkkkkkk.",
+      "kkkkkkkk",
+      "kkkkkkk.",
+      "....kk..",
+      "....k..."
     ],
     moon: [
       "...kkkk....",

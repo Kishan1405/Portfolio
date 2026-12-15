@@ -165,7 +165,7 @@
       return r.top < vh * .78 && r.bottom > vh * .22;
     }
     addEventListener("wheel", function (e) {
-      if (!maxOff || !inBand() || e.ctrlKey) return;
+      if (!maxOff || e.ctrlKey || document.documentElement.classList.contains("case-open") || !inBand()) return;
       var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (e.deltaMode === 1) d *= 32;
       if ((d > 0 && target < maxOff) || (d < 0 && target > 0)) {

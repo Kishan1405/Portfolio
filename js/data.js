@@ -9,7 +9,7 @@ window.SITE = {
   city: "Rajkot",
   greetFrom: "India",          // shown in the greeting: "Good Morning from India"
   // Used for the live sky (Open-Meteo, no key needed) and the local clock.
-  geo: { lat: 22.30, lon: 70.80, tz: "Asia/Kolkata" },
+  geo: { lat: 22.30, lon: 70.80, tz: "Asia/Kolkata", tzLabel: "IST" },
 
   links: {
     email: "kishanviradiya2005@gmail.com",
@@ -57,8 +57,9 @@ window.SITE = {
       line: "Six agents, one campaign, zero hand-offs.",
       desc: "A 6-stage LLM pipeline on Gemini 2.5 Flash: Scout, Writer, Synthesizer, Strategist, Fact Verifier and Self-Improver. A Style DNA knowledge base keeps every post on-brand, and the last agent rewrites its own playbook after each run.",
       mock: "pitwall",
+      case: "pitwall",
       link: "https://github.com/Kishan1405",
-      cta: "View on GitHub"
+      cta: "View case study"
     },
     {
       tag: "Retrieval-augmented generation",
@@ -66,8 +67,9 @@ window.SITE = {
       line: "Every answer, grounded in race history.",
       desc: "A production RAG pipeline with pgvector and Gemini embeddings, semantic response caching to skip near-duplicate calls, and a streaming chat backend with intent classification, guest auth and rolling-window rate limits.",
       mock: "f1",
+      case: "f1-apex",
       link: "https://github.com/Kishan1405",
-      cta: "View on GitHub"
+      cta: "View case study"
     }
   ],
 
@@ -117,6 +119,123 @@ window.SITE = {
     madeWith: ["Claude Code, VS Code", "and a lot of"],
     madeIn: ["Rajkot, IN", "one cutting chai at a time"],
     credit: "Designed by Kishan With 💖"
+  },
+
+  /* ---------------------------------------------------------------- case studies
+     Opened from the work cards (#/work/<id>). Facts come from the resume; add real
+     screenshots with `shots`, links with `links`, and extra stats under `results`. */
+  cases: {
+    "pitwall": {
+      kicker: "Case study 01 · Multi-agent systems",
+      meta: [["Role", "Architect and developer"], ["Pipeline", "6-stage multi-agent LLM"], ["Model", "Gemini 2.5 Flash"], ["Memory", "Persistent Style DNA"]],
+      mock: "pitwall",
+      overview: [
+        "PitWall is an autonomous marketing engine. Start a run and a six-stage pipeline takes over: it gathers live web intelligence, drafts content in the brand's voice, synthesises it, plans the campaign, checks every claim, and then improves itself for the next run."
+      ],
+      problem: [
+        "Marketing content is slow to produce, easy to get wrong, and hard to keep on-brand across platforms. Language models draft quickly, but they invent facts and drift off-voice.",
+        "The job was to keep the speed and remove those two failure modes, without a person stitching the steps together."
+      ],
+      flow: {
+        title: "Simplified flow of one campaign run",
+        lanes: [
+          [{ id: "scout", t: "Scout", s: "web intel", d: "Retrieves real-time web intelligence, so every run starts from what is happening now." },
+           { id: "writer", t: "Writer", s: "drafts", d: "Drafts content grounded in the brand's Style DNA instead of generic model voice." },
+           { id: "synth", t: "Synthesizer", s: "merges", d: "Merges the drafts into coherent output using NLP-based content synthesis." }],
+          [{ id: "strat", t: "Strategist", s: "plans", d: "Turns the content into a plan for how it goes out across platforms." },
+           { id: "fact", t: "Fact Verifier", s: "checks", d: "Checks the claims before anything is allowed to go out." },
+           { id: "self", t: "Self-Improver", s: "learns", d: "Scores the run, tunes vocabulary and tone, and saves the changes server-side." }]
+        ],
+        stores: [
+          { t: "STYLE DNA", s: "persistent brand knowledge base", uses: ["writer", "synth"], writes: ["self"] }
+        ],
+        paths: [{ label: "One campaign run", ids: ["scout", "writer", "synth", "strat", "fact", "self"], done: "Run complete. Style DNA is updated, so the next run starts from a better baseline." }]
+      },
+      decisions: [
+        { t: "Ground generation in a Style DNA", d: "A persistent knowledge base of the brand's voice is retrieved at generation time, following RAG principles. It keeps tone consistent and cuts hallucination across platforms." },
+        { t: "Verify before anything ships", d: "Fact checking is its own stage, not a prompt tweak. Content moves on only after its claims have been checked, which keeps output factually consistent." },
+        { t: "Specialist agents, not one big prompt", d: "Six narrow agents are easier to reason about, test and improve than a single prompt trying to research, write, plan and verify at once." },
+        { t: "Close the loop", d: "After each run the final agent scores quality, updates vocabulary and tone parameters, and persists them server-side. The next run starts from a better baseline." }
+      ],
+      results: [
+        { big: "6", label: "specialist agents in the pipeline" },
+        { big: "1", label: "self-improving feedback loop" },
+        { big: "RAG", label: "Style DNA retrieval keeps every platform on-brand" }
+      ],
+      stack: ["Gemini 2.5 Flash", "Multi-agent LLM pipeline", "RAG", "Real-time web retrieval", "NLP content synthesis", "Automated quality scoring", "Server-side persistence"],
+      links: [{ label: "View on GitHub", href: "https://github.com/Kishan1405" }]
+    },
+
+    "f1-apex": {
+      kicker: "Case study 02 · Retrieval-augmented generation",
+      meta: [["Role", "Backend and RAG engineer"], ["Retrieval", "pgvector + Gemini embeddings"], ["Serving", "Real-time streaming chat"], ["Guardrails", "Guest auth + rate limits"]],
+      mock: "f1",
+      overview: [
+        "F1 Apex is an AI-powered Formula 1 intelligence platform. Every question goes through a retrieval pipeline that pulls F1 knowledge from a vector database, so the model answers from verified historical data instead of memory. Replies stream back in real time."
+      ],
+      problem: [
+        "General-purpose language models are confidently wrong about race details: who won, on which lap, in which year. For a fan product, that is the one thing that cannot happen.",
+        "Answers had to be grounded, fast, and cheap enough to serve a live audience."
+      ],
+      flow: {
+        title: "Simplified request flow",
+        lanes: [
+          [{ id: "auth", t: "Guest auth", s: "per device", d: "Every device gets a guest identity, so usage can be tracked without a sign-up wall." },
+           { id: "rate", t: "Rate limit", s: "rolling window", d: "A rolling-window limit keeps a live user base from overwhelming the backend." },
+           { id: "intent", t: "Intent", s: "classify", d: "Intent classification decides what kind of question this is before any expensive work happens." },
+           { id: "cache", t: "Cache", s: "semantic", d: "Vector similarity search checks whether a near-identical question was already answered." }],
+          [{ id: "embed", t: "Embed", s: "Gemini", d: "Gemini embeddings turn the question into a vector." },
+           { id: "search", t: "Retrieve", s: "pgvector", d: "pgvector finds the most relevant F1 knowledge to ground the answer." },
+           { id: "answer", t: "Answer", s: "streamed", d: "The model answers from the retrieved facts and streams the reply back in real time." }]
+        ],
+        stores: [
+          { t: "F1 KNOWLEDGE", s: "verified historical data in pgvector", uses: ["search"], writes: [] },
+          { t: "RESPONSE CACHE", s: "answers matched by vector similarity", uses: ["cache"], writes: ["answer"] }
+        ],
+        paths: [
+          { label: "Cache miss: retrieve, ground, generate", ids: ["auth", "rate", "intent", "cache", "embed", "search", "answer"], done: "Answer streamed and cached, so the next similar question will be a cache hit." },
+          { label: "Cache hit: skip retrieval and the model call", ids: ["auth", "rate", "intent", "cache", "answer"], over: { answer: "Streams the stored answer straight back, with no Gemini call at all." }, done: "Delivered instantly: no retrieval and no model call." }
+        ]
+      },
+      decisions: [
+        { t: "Retrieve, then generate", d: "Answers are built from F1 knowledge retrieved with pgvector and Gemini embeddings. Grounding the model in verified historical data is what reduces hallucination." },
+        { t: "Cache by meaning, not by text", d: "Near-identical questions rarely match as strings. A semantic cache uses vector similarity, so rephrased questions reuse an earlier answer and redundant Gemini calls disappear." },
+        { t: "Classify intent up front", d: "Intent classification at the front of the pipeline decides how each question is handled before any retrieval or model call is made." },
+        { t: "Built for a live audience", d: "Per-device guest authentication and rolling-window rate limiting keep the platform open to everyone while protecting it from abuse and runaway cost." }
+      ],
+      results: [
+        { big: "50k+", label: "users reached by the F1 RAG chat I built at Digisaints" },
+        { big: "Semantic", label: "cache that cuts redundant Gemini calls" },
+        { big: "Live", label: "streaming backend, in production with real users" }
+      ],
+      stack: ["pgvector", "Gemini embeddings", "Gemini", "Semantic caching", "Intent classification", "Streaming backend", "Guest authentication", "Rate limiting"],
+      links: [{ label: "View on GitHub", href: "https://github.com/Kishan1405" }]
+    }
+  },
+
+  /* ------------------------------------------------------------ journey (career map)
+     kinds: work, comm (community), edu, cert. Chronological; the last item is "you are here". */
+  journey: [
+    { year: "2024" },
+    { kind: "cert", date: "Mar 2024", title: "Generative AI Fundamentals", org: "Google Cloud", points: ["First step into generative AI, before any of the building began."] },
+    { kind: "edu", date: "2024 to 2027", title: "B.Tech, Computer Engineering", org: "Atmiya University, Rajkot", points: ["Current grade: 7.80."] },
+    { year: "2025" },
+    { kind: "comm", date: "Jan 2025 to Jan 2026", title: "AI/ML Lead", org: "Developer Student Club, Atmiya University", points: ["Organised 15+ university-level seminars and activities, and led 2+ national hackathons.", "Delivered 22+ expert sessions on AI, GenAI, machine learning and productivity."] },
+    { kind: "cert", date: "Apr 2025", title: "Machine Learning Specialization", org: "Andrew Ng", points: ["The fundamentals, end to end."] },
+    { kind: "work", date: "Jul to Sep 2025", title: "Machine Learning Intern", org: "Persevex · Remote", points: ["Trained models from scratch, across the whole pipeline from data collection to deployment.", "Built Diabetes Prediction and Sentiment Analysis models."] },
+    { kind: "comm", date: "Nov 2025 to present", title: "Volunteer and main anchor", org: "Google Developers Group Rajkot", points: ["Helps manage and run seminars, and anchors the events."] },
+    { year: "2026" },
+    { kind: "work", date: "May to Oct 2026", title: "AI/ML Engineer", org: "Digisaints · Remote", points: ["Built a multi-agent system that runs an end-to-end marketing pipeline and manages campaigns.", "Built a real-time, RAG-based F1 chat with a fine-tuned LLM and an in-house MCP, used by 50k+ people worldwide."] },
+    { kind: "edu", date: "Now", now: true, title: "7th semester, still building", org: "Atmiya University, Rajkot", points: ["Agentic AI side projects, teaching what I learn, and looking for the next real problem to solve."] }
+  ],
+  kinds: { work: "Work", comm: "Community", edu: "Education", cert: "Certificate" },
+
+  /* ------------------------------------------------------------------- contact */
+  contact: {
+    open: true,
+    status: "Open to AI/ML opportunities",
+    title: ["Let’s build something ", { i: "intelligent" }, "."],
+    blurb: "Got a role, a project, or a problem with messy data? My inbox is open."
   },
 
   music: { label: "Sunny side" }
