@@ -13,6 +13,10 @@ window.SITE = {
 
   links: {
     email: "kishanviradiya2005@gmail.com",
+    phone: "+91 90330 92446",
+    phoneTel: "+919033092446",
+    mailSubject: "Hello from your portfolio",
+    mailBody: "Hi Kishan,\n\nI came across your portfolio and would like to get in touch about...\n\n",
     linkedin: "https://www.linkedin.com/in/kishanviradiya",
     github: "https://github.com/Kishan1405",
     resume: "assets/Kishan_Viradiya_Resume.pdf"

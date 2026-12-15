@@ -297,6 +297,16 @@
       "k..........k",
       "kkkkkkkkkkkk"
     ],
+    phone: [
+      "..kkkkkk..",
+      "..k....k..",
+      "..k....k..",
+      "..k....k..",
+      "..k....k..",
+      "..k....k..",
+      "..k.kk.k..",
+      "..kkkkkk.."
+    ],
     mailBig: [
       "KKKKKKKKKKKKKKKK",
       "KWWWWWWWWWWWWWWK",

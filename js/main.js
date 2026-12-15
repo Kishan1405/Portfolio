@@ -17,7 +17,7 @@
     var L = S.links;
     $("toplinks").innerHTML =
       '<a class="opt" href="#ask">Ask AI</a>' +
-      '<a href="mailto:' + esc(L.email) + '">Email</a>' +
+      '<a data-mail href="mailto:' + esc(L.email) + '">Email</a>' +
       '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
       '<a class="opt" href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
       '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a>';
@@ -226,7 +226,7 @@
     var F = S.footer, L = S.links;
     $("f-with").innerHTML = esc(F.madeWith[0]) + "<br>" + esc(F.madeWith[1]) + ' <span class="hrt">' + X.icon("heart") + "</span>";
     $("f-in").innerHTML = esc(F.madeIn[0]) + "<br>" + esc(F.madeIn[1]);
-    $("f-find").innerHTML = '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:' + esc(L.email) + '">Email</a> · <a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub</a><br>' +
+    $("f-find").innerHTML = '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a> · <a data-mail href="mailto:' + esc(L.email) + '">Email</a> · <a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub</a><br>' +
       '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a> · <a href="#top">Back to top ↑</a>';
     $("f-credit").innerHTML = "Press <kbd>D</kbd> for dark mode, <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Hover the garden to water the bots with data (do not overfeed them).<br><span class=\"by\">" + esc(F.credit) + "</span>";
     $("foot").setAttribute("data-rv", "");
@@ -462,6 +462,42 @@
       try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(); } t.remove();
     });
   }
+  // Prefilled draft. Used by every "Email" button so a click opens a ready-to-send message.
+  function mailParams() { var L = S.links; return "subject=" + encodeURIComponent(L.mailSubject) + "&body=" + encodeURIComponent(L.mailBody); }
+  function mailtoUrl() { return "mailto:" + S.links.email + "?" + mailParams(); }
+  function gmailUrl() { var L = S.links; return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(L.email) + "&su=" + encodeURIComponent(L.mailSubject) + "&body=" + encodeURIComponent(L.mailBody); }
+  function outlookUrl() { var L = S.links; return "https://outlook.live.com/mail/0/deeplink/compose?to=" + encodeURIComponent(L.email) + "&subject=" + encodeURIComponent(L.mailSubject) + "&body=" + encodeURIComponent(L.mailBody); }
+  // Try the visitor's mail app. If nothing takes over the window (no mail app set up), the page stays
+  // visible and focused, so offer web mail and copy instead.
+  function openMail(onFail) {
+    var left = false, t;
+    function gone() { left = true; }
+    window.addEventListener("blur", gone); document.addEventListener("visibilitychange", gone);
+    window.addEventListener("pagehide", gone);
+    t = setTimeout(function () {
+      window.removeEventListener("blur", gone); document.removeEventListener("visibilitychange", gone); window.removeEventListener("pagehide", gone);
+      if (!left && !document.hidden && onFail) onFail();
+    }, 1400);
+    window.location.href = mailtoUrl();
+  }
+  function wireMail() {
+    document.querySelectorAll("a[data-mail]").forEach(function (a) {
+      a.setAttribute("href", mailtoUrl());
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (window.SFX) SFX.click();
+        openMail(function () { showMailFallback(); });
+      });
+    });
+  }
+  function showMailFallback() {
+    var box = $("ct-fb");
+    if (!box) { toast("No mail app found. Email: " + S.links.email); return; }
+    box.hidden = false;
+    var c = $("ct"); if (c && c.scrollIntoView) { var r = box.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) box.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  }
+  window.openMail = function () { openMail(showMailFallback); };
+
   function contact() {
     var C = S.contact, L = S.links;
     var st = $("ct-status");
@@ -471,11 +507,28 @@
     $("ct-mail").innerHTML = X.icon("mailBig");
     $("ct-btns").innerHTML =
       '<button type="button" class="btn pri" id="ct-copy"><span class="bi">' + X.icon("copy") + '</span><span class="bl">Copy email</span></button>' +
-      '<a class="btn" data-act="mail" href="mailto:' + esc(L.email) + '"><span class="bi">' + X.icon("mail") + '</span><span>Email me</span></a>';
+      '<a class="btn" data-act="mail" data-mail href="mailto:' + esc(L.email) + '"><span class="bi">' + X.icon("mail") + '</span><span>Email me</span></a>' +
+      '<a class="btn" data-act="call" data-tel href="tel:' + esc(L.phoneTel) + '"><span class="bi">' + X.icon("phone") + '</span><span>Call ' + esc(L.phone) + '</span></a>';
+    $("ct-fb").innerHTML =
+      '<span>No mail app opened? Write it here instead:</span>' +
+      '<a href="' + esc(gmailUrl()) + '" target="_blank" rel="noopener">Gmail ↗</a>' +
+      '<a href="' + esc(outlookUrl()) + '" target="_blank" rel="noopener">Outlook ↗</a>' +
+      '<button type="button" id="ct-fb-copy">Copy address</button>';
+    $("ct-fb-copy").addEventListener("click", function () {
+      copyText(L.email).then(function () { toast("Email copied to clipboard"); if (window.SFX) SFX.pop(); }, function () { toast("Email: " + L.email); });
+    });
+    // phones dial; computers usually can't, so copy the number instead
+    $("ct-btns").querySelector("[data-tel]").addEventListener("click", function (e) {
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        e.preventDefault();
+        copyText(L.phone).then(function () { toast("Number copied: " + L.phone); if (window.SFX) SFX.pop(); }, function () { toast("Call Kishan: " + L.phone); });
+      }
+    });
     $("ct-links").innerHTML =
       '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
       '<a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
       '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume ↓</a>';
+    wireMail();
     ["ct-status", "ct-h", "ct-p", "ct-btns", "ct-links", "ct-meta"].forEach(function (id) { $(id).setAttribute("data-rv", ""); });
 
     var btn = $("ct-copy"), bl = btn.querySelector(".bl"), bi = btn.querySelector(".bi"), tm = 0;

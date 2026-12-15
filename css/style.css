@@ -632,6 +632,10 @@ html.dark .k-work { --kc: #7DA6FF; } html.dark .k-comm { --kc: #F29A5C; } html.d
 .ct-btns { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
 .ct-btns .btn { padding: 15px 18px; font-size: 14px; }
 .ct-btns #ct-copy { min-width: 164px; justify-content: center; }
+.ct-fb { margin: 18px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font: 400 13px/1.4 var(--fm); color: var(--muted); }
+.ct-fb[hidden] { display: none; }
+.ct-fb a, .ct-fb button { font: inherit; color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line2); }
+.ct-fb a:hover, .ct-fb button:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .ct-links { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 30px 0 0; font: 400 13.5px/1 var(--fm); }
 .ct-links a { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line2); padding: 4px 0; transition: color .15s, text-decoration-color .15s; }
 .ct-links a:hover { color: var(--accent); text-decoration-color: var(--accent); }
