@@ -16,6 +16,7 @@
     $("brand-nm").textContent = S.name;
     var L = S.links;
     $("toplinks").innerHTML =
+      '<a class="opt" href="#ask">Ask AI</a>' +
       '<a href="mailto:' + esc(L.email) + '">Email</a>' +
       '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
       '<a class="opt" href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
@@ -123,7 +124,7 @@
         '<div class="card-body"><span class="card-tag">' + esc(w.tag) + '</span><h3 class="card-ttl">' + esc(w.title) + '</h3><p class="card-line">' + esc(w.line) + '</p><p class="card-desc">' + esc(w.desc) + "</p>" +
         '<div class="card-ctas">' + (w["case"]
           ? '<a class="cta cta-case" href="#/work/' + esc(w["case"]) + '" data-case="' + esc(w["case"]) + '">' + esc(w.cta || "View case study") + " <span>→</span></a>" +
-            '<a class="cta2" href="' + esc(w.link) + '" target="_blank" rel="noopener">GitHub ↗</a>'
+            (w.link ? '<a class="cta2" href="' + esc(w.link) + '" target="_blank" rel="noopener">GitHub ↗</a>' : (w.note ? '<span class="cta-note">' + esc(w.note) + "</span>" : ""))
           : '<a class="cta" href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(w.cta || "View project") + " <span>→</span></a>") +
         "</div></div></article>";
     }).join("");
@@ -262,7 +263,7 @@
         links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-s") === e.target.id); });
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    ["now", "work", "journey", "recognition", "me", "contact"].forEach(function (id) { io.observe($(id)); });
+    ["now", "work", "journey", "recognition", "me", "ask", "contact"].forEach(function (id) { io.observe($(id)); });
     var heroIo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) links.forEach(function (a) { a.classList.remove("on"); }); }, { rootMargin: "-40% 0px -55% 0px" });
     heroIo.observe(document.querySelector(".hero"));
   }
@@ -369,6 +370,7 @@
       queued = false;
       var over = document.documentElement.classList.contains("case-open") ? 0 : Math.max(0, innerHeight - garden.getBoundingClientRect().top);
       b.style.setProperty("--lift", Math.round(over) + "px");
+      var fab = $("ask-fab"); if (fab) fab.style.setProperty("--lift", Math.round(over) + "px");
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(lift); } }
     addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); document.addEventListener("kv-case", queue); lift();
@@ -513,6 +515,7 @@
   function boot() {
     header(); hero(); now(); work(); recognition(); me(); footer();
     if (window.Journey) Journey.init();
+    if (window.Ask) Ask.init();
     contact();
     Sky.init();
     var toggleSky = cord(), toggleMusic = music(), toggleTheme = theme();

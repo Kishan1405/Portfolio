@@ -131,12 +131,15 @@
     h += '<section class="cs-sec">' + sec("Key decisions") + '<div class="dcs">' + c.decisions.map(function (d, i) {
       return '<article class="dc" data-rv style="transition-delay:' + (i % 2) * 90 + 'ms"><i class="dc-n">0' + (i + 1) + "</i><h3>" + esc(d.t) + "</h3><p>" + esc(d.d) + "</p></article>";
     }).join("") + "</div></section>";
+    if (c.learned && c.learned.length) {
+      h += '<section class="cs-sec">' + sec("What I learned") + '<div class="cs-body learned" data-rv>' + c.learned.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div></section>";
+    }
     h += '<section class="cs-sec">' + sec("By the numbers") + '<div class="rss">' + c.results.map(function (r, i) {
       var cu = /^\d+/.test(r.big);
       return '<div class="rs" data-rv style="transition-delay:' + i * 90 + 'ms"><span class="rs-big"' + (cu ? ' data-cu="' + esc(r.big) + '"' : "") + ">" + esc(r.big) + '</span><span class="rs-l">' + esc(r.label) + "</span></div>";
     }).join("") + "</div></section>";
     h += '<section class="cs-sec">' + sec("Built with") + '<ul class="chips" data-rv>' + c.stack.map(function (s) { return '<li class="chip">' + esc(s) + "</li>"; }).join("") + "</ul></section>";
-    h += '<footer class="cs-foot"><div class="cs-links" data-rv>' + (c.links || []).map(function (l) {
+    h += '<footer class="cs-foot">' + (c.note ? '<p class="cs-note" data-rv>' + esc(c.note) + "</p>" : "") + '<div class="cs-links" data-rv>' + (c.links || []).map(function (l) {
       return '<a class="btn pri" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
     }).join("") + '<button type="button" class="btn case-close">' + X.icon("arrowL", "px") + " Back to work</button></div>" +
       '<a class="cs-next" data-rv href="#/work/' + esc(nx["case"]) + '" data-case="' + esc(nx["case"]) + '"><span class="cs-next-k">Next case study</span><b>' + esc(nx.title) + "</b><i>" + esc(nx.line) + '</i><span class="ar">' + X.icon("arrowR") + "</span></a></footer>";

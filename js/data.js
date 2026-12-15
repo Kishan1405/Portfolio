@@ -58,7 +58,7 @@ window.SITE = {
       desc: "A 6-stage LLM pipeline on Gemini 2.5 Flash: Scout, Writer, Synthesizer, Strategist, Fact Verifier and Self-Improver. A Style DNA knowledge base keeps every post on-brand, and the last agent rewrites its own playbook after each run.",
       mock: "pitwall",
       case: "pitwall",
-      link: "https://github.com/Kishan1405",
+      note: "Built at Digisaints",
       cta: "View case study"
     },
     {
@@ -68,7 +68,7 @@ window.SITE = {
       desc: "A production RAG pipeline with pgvector and Gemini embeddings, semantic response caching to skip near-duplicate calls, and a streaming chat backend with intent classification, guest auth and rolling-window rate limits.",
       mock: "f1",
       case: "f1-apex",
-      link: "https://github.com/Kishan1405",
+      note: "Built at Digisaints",
       cta: "View case study"
     }
   ],
@@ -163,7 +163,12 @@ window.SITE = {
         { big: "RAG", label: "Style DNA retrieval keeps every platform on-brand" }
       ],
       stack: ["Gemini 2.5 Flash", "Multi-agent LLM pipeline", "RAG", "Real-time web retrieval", "NLP content synthesis", "Automated quality scoring", "Server-side persistence"],
-      links: [{ label: "View on GitHub", href: "https://github.com/Kishan1405" }]
+      learned: [
+        "I built PitWall end to end, so I wore every hat: product (what to build and what to leave out), design (how a run should feel to follow) and development.",
+        "It also taught me to treat latency, responsiveness and accuracy as part of the product, not afterthoughts. A pipeline of six agents is only useful if it is fast enough to trust and accurate enough to ship."
+      ],
+      note: "Built at Digisaints. The source code is private, so this page walks through the design instead.",
+      links: []
     },
 
     "f1-apex": {
@@ -204,12 +209,17 @@ window.SITE = {
         { t: "Built for a live audience", d: "Per-device guest authentication and rolling-window rate limiting keep the platform open to everyone while protecting it from abuse and runaway cost." }
       ],
       results: [
-        { big: "50k+", label: "users reached by the F1 RAG chat I built at Digisaints" },
+        { big: "50k+", label: "users on the live F1 chat, worldwide" },
         { big: "Semantic", label: "cache that cuts redundant Gemini calls" },
         { big: "Live", label: "streaming backend, in production with real users" }
       ],
       stack: ["pgvector", "Gemini embeddings", "Gemini", "Semantic caching", "Intent classification", "Streaming backend", "Guest authentication", "Rate limiting"],
-      links: [{ label: "View on GitHub", href: "https://github.com/Kishan1405" }]
+      learned: [
+        "I built F1 Apex end to end too: product decisions, the experience of asking a question and getting an answer back, and the backend behind it.",
+        "A live audience makes latency and responsiveness impossible to ignore, and for a fact-heavy product, accuracy is the whole point. Learning to keep all three healthy at once was the biggest lesson."
+      ],
+      note: "Built at Digisaints. The source code is private, so this page walks through the design instead.",
+      links: []
     }
   },
 
@@ -236,6 +246,50 @@ window.SITE = {
     status: "Open to AI/ML opportunities",
     title: ["Let’s build something ", { i: "intelligent" }, "."],
     blurb: "Got a role, a project, or a problem with messy data? My inbox is open."
+  },
+
+  /* ------------------------------------------------------------------ Ask Kishan
+     Chips and their answers are premade: instant, free, and written by hand.
+     Typed questions go to the AI (api/ask.js), which only knows the facts in that file.
+     `kw` words are used to pick a premade answer when the AI is unavailable. */
+  ask: {
+    greet: "Hi, I'm Kishan's AI assistant. I only know what's in his resume and projects, so ask me about his work, skills or experience.",
+    note: "AI answers can be wrong. Typed questions are sent to an AI service (Gemini via OpenRouter). For anything important, email Kishan.",
+    dailyLimit: 20,
+    chips: [
+      { q: "What has Kishan built?", kw: ["built", "projects", "work", "made", "portfolio"],
+        a: "Two AI systems, both built end to end at Digisaints: PitWall, a six-agent marketing engine, and F1 Apex, a RAG-powered Formula 1 assistant. Before that he trained ML models from scratch (diabetes prediction and sentiment analysis) as an intern at Persevex.",
+        ctas: [{ label: "PitWall case study", c: "pitwall" }, { label: "F1 Apex case study", c: "f1-apex" }] },
+      { q: "Tell me about PitWall", kw: ["pitwall", "agents", "marketing", "multi-agent", "agent"],
+        a: "PitWall is an autonomous marketing engine: a six-stage pipeline of agents (Scout, Writer, Synthesizer, Strategist, Fact Verifier, Self-Improver) on Gemini 2.5 Flash. A persistent Style DNA keeps content on-brand, a fact-check stage guards accuracy, and the last agent tunes vocabulary and tone after every run.",
+        ctas: [{ label: "Read the case study", c: "pitwall" }] },
+      { q: "How does F1 Apex avoid wrong answers?", kw: ["f1", "apex", "hallucination", "rag", "accuracy", "wrong"],
+        a: "It retrieves before it answers. A question is embedded with Gemini, matched against verified F1 history in pgvector, and the model answers from what was retrieved. A semantic cache reuses answers to near-identical questions, so it is fast and cheap too.",
+        ctas: [{ label: "Read the case study", c: "f1-apex" }] },
+      { q: "What is his experience?", kw: ["experience", "job", "jobs", "intern", "internship", "digisaints", "persevex", "career"],
+        a: "AI/ML Engineer at Digisaints (May to Oct 2026), ML intern at Persevex (Jul to Sep 2025), AI/ML Lead of the Developer Student Club at Atmiya University (2025 to 2026) and main anchor for Google Developers Group Rajkot. He is in the 7th semester of his B.Tech in Computer Engineering.",
+        ctas: [{ label: "See the journey", href: "#journey" }] },
+      { q: "What did he learn from these projects?", kw: ["learn", "learned", "lessons", "latency", "responsiveness", "product"],
+        a: "He built both end to end, so the projects taught him product management, design and development, not just code. They also taught him how much latency, responsiveness and accuracy matter to the experience." },
+      { q: "Is he open to work?", kw: ["hire", "hiring", "open", "available", "availability", "job", "opportunity", "opportunities"],
+        a: "Yes, he is open to AI/ML opportunities. The quickest way to start a conversation is an email.",
+        ctas: [{ label: "Email Kishan", email: true }] },
+      { q: "What is his tech stack?", kw: ["stack", "tech", "skills", "tools", "python", "pytorch", "languages"],
+        a: "Python and SQL, with PyTorch, TensorFlow, scikit-learn, pandas, NumPy and OpenCV for ML. On the LLM side: Gemini, RAG with pgvector, multi-agent pipelines and semantic caching. Tools: Git, GitHub, Claude Code, Tableau and Power BI." },
+      { q: "Where can I see the code?", kw: ["code", "github", "repo", "repository", "source", "open source"],
+        a: "Both main projects were built at a company, so the source is private. The case studies on this site walk through the architecture and decisions instead, and the live demos on the project cards show how they behave.",
+        ctas: [{ label: "PitWall case study", c: "pitwall" }, { label: "F1 Apex case study", c: "f1-apex" }] },
+      { q: "How do I contact him?", kw: ["contact", "email", "reach", "linkedin", "resume", "cv"],
+        a: "Email is best. He is also on LinkedIn and GitHub, and his resume is one click away.",
+        ctas: [{ label: "Email Kishan", email: true }, { label: "LinkedIn", href: "https://www.linkedin.com/in/kishanviradiya" }, { label: "Resume", href: "assets/Kishan_Viradiya_Resume.pdf" }] }
+    ],
+    shown: 6,
+    lines: {
+      offline: "I can't reach my AI brain right now, so I can only answer the suggested questions. For anything else, email Kishan directly.",
+      rate: "That's a lot of questions at once. Give it a minute, or email Kishan directly.",
+      limit: "You've reached today's question limit here, but the suggested questions still work. For anything else, email Kishan directly.",
+      long: "We've covered a lot! To keep going, it's best to email Kishan directly."
+    }
   },
 
   music: { label: "Sunny side" }

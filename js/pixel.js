@@ -182,6 +182,26 @@
       "..bbb..",
       "...b..."
     ],
+    bot: [
+      ".....kk.....",
+      ".....kk.....",
+      "kkkkkkkkkkkk",
+      "k..........k",
+      "k.bb....bb.k",
+      "k.bb....bb.k",
+      "k..........k",
+      "k..kkkkkk..k",
+      "kkkkkkkkkkkk"
+    ],
+    spark: [
+      "...k...",
+      "...k...",
+      ".kkkkk.",
+      "kkkkkkk",
+      ".kkkkk.",
+      "...k...",
+      "...k..."
+    ],
     flag: [
       "kkkkkkkk....",
       "kbbbbbbkk...",

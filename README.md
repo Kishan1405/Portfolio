@@ -13,6 +13,7 @@ Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, C
 - **Section rail** with scroll-spy (desktop).
 - **Live project mocks**: animated PitWall agent pipeline and F1 Apex streaming RAG chat.
 - **Case studies**: each project opens a full case study over the page (`#/work/pitwall`, `#/work/f1-apex`): overview, problem, an interactive pipeline diagram you can hover or tap (F1 Apex has a cache hit and a cache miss path), key decisions, stats and stack. Deep-linkable, back button and `Esc` work, and the music and sky keep going. Switches with a pixel-block wipe.
+- **Ask Kishan**: a pixel chat window. The suggested questions have premade answers (instant, free). Anything typed goes to a small AI (Gemini via OpenRouter) that only knows the facts in `api/ask.js`; if it is unavailable the closest premade answer is used. A floating "Ask Kishan" pill reaches it from anywhere.
 - **Journey**: a pixel career map. A little avatar walks down the path as you scroll and lights each stop (work, community, education, certificates).
 - **Contact**: availability status, copy-email button (with fallback), live local time, and links.
 - **Link previews**: Open Graph and Twitter cards with a branded `assets/og.png`, canonical URL, JSON-LD, `robots.txt` and `sitemap.xml`.
@@ -28,10 +29,18 @@ Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, C
 ## Edit content
 All text lives in [`js/data.js`](js/data.js): headline, traits, projects, case studies (`cases`), career map (`journey`), contact copy (`contact`), recognition, bio, film-reel stories, links.
 - Real project screenshots: add `img: "assets/your-shot.png"` to a `work` item to replace the animated card mock, and `shots: [{ src, alt, cap }]` to a case study to show a gallery on its page.
-- Real repo or demo links: edit `link` on a `work` item and `links` on its case study.
+- Real repo or demo links: add `link` to a `work` item and `links: [{ label, href }]` to its case study. Without them the card shows the `note` ("Built at Digisaints") instead.
 - If you change the domain, update the URLs in `index.html` (canonical, `og:`/`twitter:` tags, JSON-LD), `robots.txt` and `sitemap.xml`.
 - Photo: `assets/kishan.jpg` (portrait 4:5). Resume: `assets/Kishan_Viradiya_Resume.pdf`.
 - City and weather: `city` and `geo` in `data.js`.
+
+## Ask Kishan: setup
+The chat works without any setup (premade answers). To turn on the AI for typed questions:
+1. On OpenRouter, create an API key and give it a **credit limit** (for example $3). That limit is the hard spending cap.
+2. In Vercel, open the project, then Settings, Environment Variables, and add `OPENROUTER_API_KEY` (Production and Preview). Optional: `ASK_MODEL` (default `google/gemini-2.5-flash`) and `ASK_FALLBACK_MODEL` (default `google/gemini-2.5-flash-lite`); check the exact model IDs on openrouter.ai/models.
+3. Redeploy. Open `/api/ask` in a browser: `{"ok":true,"configured":true}` means it is live.
+
+Never put the key in the repo. The facts the AI may use are in `api/ask.js` (keep them in step with `js/data.js`); premade chips and answers are in `js/data.js` under `ask`. Limits: 300-character questions, short answers, 6 questions per minute and 40 per day per visitor (best effort), 20 per day per browser.
 
 ## Run locally
 ```bash
@@ -57,6 +66,8 @@ js/enter.js       pixel enter screen
 js/mocks.js       animated project screens
 js/cases.js       case study reader, router, flow diagram
 js/journey.js     career map
+js/ask.js         Ask Kishan chat window
+api/ask.js        Ask Kishan server function (facts, rules, rate limits)
 js/main.js        rendering + interactions
 assets/           photo, pixel avatar, link-preview image, resume, icons
 ```
