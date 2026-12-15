@@ -17,6 +17,7 @@
   ];
 
   function build() {
+    var touch = window.matchMedia && matchMedia("(hover: none)").matches;
     var el = document.createElement("div");
     el.className = "enter"; el.id = "enter";
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Welcome. Click or press any key to enter.");
@@ -28,7 +29,7 @@
         '<p class="enter-role">' + S.role + " · " + S.city + "</p>" +
         '<pre class="enter-log" aria-hidden="true"></pre>' +
         '<div class="enter-bar" aria-hidden="true"><i></i></div>' +
-        '<button type="button" class="enter-btn"><span class="enter-arrow">▶</span> Click to enter</button>' +
+        '<button type="button" class="enter-btn"><span class="enter-arrow">▶</span> ' + (touch ? "Tap" : "Click") + ' to enter</button>' +
         '<p class="enter-hint">♪ sound on · or press any key</p>' +
       "</div>";
     return el;
