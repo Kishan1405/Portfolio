@@ -182,7 +182,7 @@
     }
   };
   var track = TRACKS.day, pending = null, pendingAt = 0;
-  var playing = false, nextT = 0, step = 0, timer = 0, crackle = null;
+  var playing = false, nextT = 0, step = 0, timer = 0;
 
   function schedule() {
     while (nextT < ctx.currentTime + .15) {
@@ -194,12 +194,6 @@
       track.play(s8, t, ch, beat, bar);
       nextT += beat / 2; step++;
     }
-  }
-
-  function startCrackle() {
-    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf; s.loop = true; f.type = "highpass"; f.frequency.value = 3000; g.gain.value = .012;
-    s.connect(f).connect(g).connect(master); s.start(); crackle = s;
   }
 
   var Music = {
@@ -223,7 +217,6 @@
       playing = true; nextT = ctx.currentTime + .08; step = 0;
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(.5, ctx.currentTime, .4);
-      startCrackle();
       timer = setInterval(schedule, 25); schedule();
       return true;
     },
@@ -232,7 +225,6 @@
       playing = false; clearInterval(timer);
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(0, ctx.currentTime, .25);
-      if (crackle) { try { crackle.stop(ctx.currentTime + 1); } catch (e) {} crackle = null; }
       return false;
     }
   };
