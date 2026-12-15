@@ -254,7 +254,7 @@ window.SITE = {
      `kw` words are used to pick a premade answer when the AI is unavailable. */
   ask: {
     greet: "Hi, I'm Kishan's AI assistant. I only know what's in his resume and projects, so ask me about his work, skills or experience.",
-    note: "AI answers can be wrong. Typed questions are sent to an AI service (Gemini via OpenRouter). For anything important, email Kishan.",
+    note: "AI answers can be wrong. Typed questions are sent to an AI service. For anything important, contact Kishan.",
     dailyLimit: 20,
     chips: [
       { q: "What has Kishan built?", next: [1, 2, 4], kw: ["built", "projects", "work", "made", "portfolio"],
