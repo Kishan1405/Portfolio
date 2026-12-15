@@ -115,7 +115,7 @@ window.SITE = {
   footer: {
     madeWith: ["Claude Code, VS Code", "and a lot of"],
     madeIn: ["Rajkot, IN", "one cutting chai at a time"],
-    credit: "Design inspired by Kathyaini Chirrareddigari"
+    credit: "Designed by Kishan With 💖"
   },
 
   music: { label: "Lo-fi chai" }
