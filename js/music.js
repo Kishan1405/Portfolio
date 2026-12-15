@@ -58,6 +58,37 @@
     o.start(t); o.stop(t + .32);
   }
 
+  /* ------------------------------------------------------------ day voices */
+  // plucked string: bright saw through a closing filter
+  function pluck(m, t, vol) {
+    var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.value = mtof(m);
+    f.type = "lowpass"; f.Q.value = 2; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(500, t + .25);
+    o.connect(f).connect(g).connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .55);
+    o.start(t); o.stop(t + .6);
+  }
+  // woody marimba
+  function marimba(m, t, vol) {
+    var g = ctx.createGain(), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o1.type = "sine"; o1.frequency.value = mtof(m);
+    o2.type = "sine"; o2.frequency.value = mtof(m) * 3.93; g2.gain.value = .25;
+    o1.connect(g); o2.connect(g2).connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .7);
+    g2.gain.setValueAtTime(.25, t); g2.gain.exponentialRampToValueAtTime(.001, t + .12);
+    [o1, o2].forEach(function (o) { o.start(t); o.stop(t + .75); });
+  }
+  // two little bird chirps
+  function birds(t) {
+    for (var i = 0; i < 2; i++) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), tt = t + i * .13, f0 = 2600 + Math.random() * 600;
+      o.type = "sine"; o.frequency.setValueAtTime(f0, tt); o.frequency.exponentialRampToValueAtTime(f0 * 1.6, tt + .07);
+      o.connect(g); g.connect(bus);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.02, tt + .01); g.gain.exponentialRampToValueAtTime(.0001, tt + .09);
+      o.start(tt); o.stop(tt + .1);
+    }
+  }
+
   /* ------------------------------------------------------------ night voices */
   // soft detuned pad with a slow swell
   function pad(m, t, dur, vol) {
@@ -91,26 +122,36 @@
 
   /* ------------------------------------------------------------ tracks */
   var TRACKS = {
-    // DAY "Lo-fi chai": Fmaj9 . Dm9 . Gm9 . C13, a lazy ii-V loop, swung, warm keys
+    // DAY "Sunny side": bright chillhop in D major, Dmaj9 . Bm9 . Gmaj9 . A6/9,
+    // plucked arpeggios, marimba hooks, boom-bap drums, shaker and birdsong
     day: {
-      label: "Lo-fi chai", bpm: 74, swing: .62,
+      label: "Sunny side", bpm: 88, swing: .58,
       chords: [
-        { root: 41, v: [57, 60, 64, 67] },
-        { root: 38, v: [53, 57, 60, 64] },
-        { root: 43, v: [53, 58, 62, 65] },
-        { root: 36, v: [52, 58, 62, 69] }
+        { root: 38, v: [62, 66, 69, 73, 76] },
+        { root: 35, v: [59, 62, 66, 69, 73] },
+        { root: 43, v: [55, 59, 62, 66, 69] },
+        { root: 45, v: [57, 61, 64, 66, 71] }
       ],
-      scale: [65, 67, 69, 72, 74, 77, 79],
+      scale: [74, 76, 78, 81, 83, 86],
+      arp: [0, 2, 1, 3, 2, 4, 3, 1],
+      last: 2,
       play: function (s8, t, ch, beat, bar) {
-        if (s8 === 0) ch.v.forEach(function (m, i) { keys(m, t + i * .018, beat * 3.2, .09); });
-        if (s8 === 3 && Math.random() < .55) ch.v.slice(1).forEach(function (m) { keys(m, t, beat * 1.2, .05); });
-        if (s8 === 0) bass(ch.root, t, beat * 1.6);
-        if (s8 === 4) bass(ch.root + (Math.random() < .5 ? 7 : 12), t, beat * 1.2);
-        if (s8 === 7 && Math.random() < .4) bass(ch.root + 5, t, beat * .45);
-        if (s8 === 0 || (s8 === 5 && Math.random() < .5)) kick(t);
-        if (s8 === 2 || s8 === 6) noise(t, .12, "bandpass", 1800, .16);
-        noise(t, s8 % 2 ? .04 : .06, "highpass", 7000, s8 % 2 ? .035 : .06);
-        if (Math.random() < .16) keys(this.scale[(Math.random() * this.scale.length) | 0] + 12, t, beat * 1.4, .045);
+        if (s8 === 0) ch.v.slice(0, 4).forEach(function (m) { keys(m - 12, t, beat * 3.6, .035); });   // warm bed
+        pluck(ch.v[this.arp[s8] % ch.v.length], t, s8 % 2 ? .05 : .07);                                     // arpeggio
+        if (s8 === 0) bass(ch.root, t, beat * 1.4);
+        if (s8 === 3) bass(ch.root, t, beat * .45);
+        if (s8 === 4) bass(ch.root + 7, t, beat * 1.1);
+        if (s8 === 7 && Math.random() < .5) bass(ch.root + 12, t, beat * .4);
+        if (s8 === 0 || s8 === 3 || (s8 === 5 && Math.random() < .35)) kick(t);                            // boom
+        if (s8 === 2 || s8 === 6) { noise(t, .14, "bandpass", 2200, .2); noise(t, .05, "highpass", 5000, .06); } // bap
+        noise(t, .05, "highpass", 7500, s8 % 2 ? .03 : .05);                                                // hats
+        noise(t + beat / 4, .03, "highpass", 9000, .018);                                                   // shaker 16ths
+        // a short marimba hook now and then, stepping through the pentatonic
+        if ((bar % 2 === 1 && (s8 === 0 || s8 === 2 || s8 === 3 || s8 === 5)) || Math.random() < .07) {
+          this.last = Math.max(0, Math.min(this.scale.length - 1, this.last + ((Math.random() * 3) | 0) - 1));
+          marimba(this.scale[this.last], t, .07);
+        }
+        if (Math.random() < .03) birds(t + Math.random() * .3);
       }
     },
     // NIGHT "Moonlit lo-fi": Am9 . Fmaj9 . Cmaj7 . Em7, slow, dreamy pads,

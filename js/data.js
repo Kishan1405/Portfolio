@@ -119,5 +119,5 @@ window.SITE = {
     credit: "Designed by Kishan With 💖"
   },
 
-  music: { label: "Lo-fi chai" }
+  music: { label: "Sunny side" }
 };
