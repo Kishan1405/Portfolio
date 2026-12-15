@@ -17,6 +17,47 @@
   var FED = ["more tokens pls", "thank u for the context", "loss going down ✓", "yum, fresh data", "fine-tuned ✓", "ground truth, finally", "context window: full", "epoch complete!"];
   var HAL = ["?!", "the moon is made of cheese", "I am 110% sure", "citation: trust me", "2 + 2 = 5", "I can see sound", "I am a toaster"];
   var TYPES = ["robot", "chat", "brain", "chip", "star", "net"];
+  var DC = [];
+  var GL = { D: ["110", "101", "101", "101", "110"], C: ["011", "100", "100", "100", "011"] };
+
+  /* a little pixel data centre: sign, roof fans, racks of blinking LEDs, cable into the ground */
+  function datacentre(d, t) {
+    var x = d.x, w = d.w, h = d.h, top = GROUND - h + 1, small = w < 20, i, j;
+    R(x, top, w, h, C.k);                                   // outline
+    R(x + 1, top + 1, w - 2, h - 1, "#3A3F4A");              // body
+    R(x + 1, top + 1, w - 2, 1, "#5C6370");                  // roof edge
+    // roof fans
+    var fans = small ? 1 : 2, spin = (t * 8 | 0) % 2;
+    for (i = 0; i < fans; i++) {
+      var fx = x + Math.round(w * (i + 1) / (fans + 1)) - 2, fy = top - 3;
+      R(fx, fy, 5, 3, C.k); R(fx + 1, fy, 3, 3, "#6E7682");
+      if (spin) { R(fx + 2, fy, 1, 3, "#C9CED6"); } else { R(fx + 1, fy + 1, 3, 1, "#C9CED6"); }
+    }
+    // sign "DC"
+    var sx = x + Math.floor(w / 2) - 4, sy = top + 3;
+    R(sx - 1, sy - 1, 9, 7, C.b);
+    ["D", "C"].forEach(function (ch, k) { var g = GL[ch]; for (j = 0; j < 5; j++) for (i = 0; i < 3; i++) if (g[j][i] === "1") R(sx + k * 4 + i, sy + j, 1, 1, C.w); });
+    // racks
+    var cols = small ? 2 : 3, rw = Math.floor((w - 2 - (cols + 1)) / cols), ry = sy + 8, rh = GROUND - ry - 1, li = 0;
+    for (var c2 = 0; c2 < cols; c2++) {
+      var rx = x + 2 + c2 * (rw + 1);
+      R(rx, ry, rw, rh, "#1E2128");
+      for (var u = ry + 1; u < ry + rh - 1; u += 2) {
+        R(rx + 1, u, rw - 2, 1, "#2B2F37");
+        var L = d.leds[li++ % d.leds.length], on = Math.sin(t * L.s * (d.hot > 0 ? 4 : 1) + L.p) > -.2;
+        if (on) R(rx + rw - 2, u, 1, 1, d.hot > 0 && Math.random() < .3 ? C.w : L.c);
+        if (Math.sin(t * L.s * .7 + L.p * 2) > .5) R(rx + rw - 4, u, 1, 1, L.c);
+      }
+    }
+    if (d.hot > 0) d.hot--;
+  }
+  function cables(t) {
+    DC.forEach(function (d) {
+      var from = d.flip ? d.x - 1 : d.x + d.w, len = Math.min(40, Math.floor(W * .18)), dir = d.flip ? -1 : 1;
+      for (var i = 0; i < len; i++) R(from + dir * i, GROUND + 2, 1, 1, "#4A3A5E");
+      for (var p = 0; p < 3; p++) { var k = Math.floor(((t * 14) + p * len / 3) % len); R(from + dir * k, GROUND + 2, 1, 1, C.eye); }
+    });
+  }
 
   function R(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 
@@ -155,8 +196,12 @@
     X.pixelCanvas(cv, W, H);
     var r = X.rng(2005 + W);
     bots = [];
-    var n = Math.max(5, Math.round(W / 13));
-    for (var i = 0; i < n; i++) bots.push(makeBot(r, 5 + (i / n) * (W - 8) + r() * 3));
+    // data centres on both ends; the bots fill everything in between
+    var dw = W < 170 ? 15 : 26, dh = W < 170 ? 24 : 34;
+    DC = [{ x: 1, w: dw, h: dh, flip: false }, { x: W - dw - 1, w: dw, h: dh, flip: true }];
+    DC.forEach(function (d) { d.leds = []; for (var q = 0; q < 40; q++) d.leds.push({ p: r() * 6.28, s: .6 + r() * 2.4, c: r() < .7 ? "#4DFF88" : r() < .7 ? C.eye : "#FFB547" }); d.hot = 0; });
+    var x0 = dw + 5, x1 = W - dw - 5, n = Math.max(6, Math.round((x1 - x0) / 5.2));
+    for (var i = 0; i < n; i++) bots.push(makeBot(r, x0 + (i / (n - 1)) * (x1 - x0) + (r() * 3 - 1.5)));
     bots.sort(function (a, b) { return b.base - a.base; });
     bots.forEach(function (b) { b.h = b.base * (.75 + .4 * b.e); });
     grass = [];
@@ -224,6 +269,7 @@
         var b = bots[i];
         if (Math.abs(d.x - b._hx) < 5 && d.y > b._hy - 10 && d.y < b._hy) { feed(b); spl(d.x, d.y, d.c); return false; }
       }
+      for (var q = 0; q < DC.length; q++) { var dc = DC[q]; if (d.x >= dc.x && d.x < dc.x + dc.w && d.y >= GROUND - dc.h - 2) { dc.hot = 20; spl(d.x, GROUND - dc.h - 2, d.c); return false; } }
       if (d.y >= GROUND) { spl(d.x, GROUND, d.c); return false; }
       if (d.db) { R(Math.round(d.x) - 1, Math.round(d.y), 3, 1, C.B); R(Math.round(d.x) - 1, Math.round(d.y) + 1, 3, 2, C.b); }
       else R(Math.round(d.x), Math.round(d.y), d.big ? 2 : 1, d.big ? 2 : 2, d.c);
@@ -236,6 +282,8 @@
       return true;
     });
 
+    DC.forEach(function (d) { datacentre(d, t); });
+
     // front grass + soil
     for (var gx = 0; gx < W; gx++) {
       var g = grass[gx], lean = Math.sin(t * 2 + g.ph) > .6 ? 1 : 0;
@@ -245,6 +293,7 @@
     R(0, GROUND + 1, W, H - GROUND - 1, "#8A5E3F");
     for (var x2 = 0; x2 < W; x2++) for (var y2 = GROUND + 1; y2 < H; y2++) if (X.bayer(x2, y2) < .22) R(x2, y2, 1, 1, "#734C31");
     R(0, GROUND + 1, W, 1, C.stem);
+    cables(t);
 
     // the bucket replaces the cursor
     if (ptr.on || ptr.down) ctx.drawImage(bucketSpr, Math.round(ptr.x) - 9, Math.round(ptr.y) - 9);
@@ -257,6 +306,8 @@
   Garden.init = function () {
     cv = document.getElementById("garden-cv"); ctx = cv.getContext("2d"); wrap = document.getElementById("garden");
     buildBucket(); build(); draw(0);
+    var hint = wrap.querySelector(".garden-hint");
+    if (hint && window.matchMedia && matchMedia("(hover: none)").matches) hint.innerHTML = "touch &amp; hold to water the bots with data &darr;";
     addEventListener("resize", function () { clearTimeout(Garden._t); Garden._t = setTimeout(function () { build(); draw(0); }, 150); });
     function pos(e) { var r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / P; ptr.y = (e.clientY - r.top) / P; }
     cv.addEventListener("pointermove", function (e) { pos(e); if (e.pointerType === "mouse") ptr.on = true; });
