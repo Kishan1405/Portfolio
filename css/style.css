@@ -476,7 +476,9 @@ html.dark .h1 em { text-shadow: 0 0 22px rgba(125, 166, 255, .18); }
 
 /* theme switch */
 .mode { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; margin-left: 2px; position: relative; top: -1px; }
-.mode svg { width: 18px; height: 18px; transition: transform .35s steps(4); }
+.mode svg { width: 18px; height: 18px; transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+.mode.spin svg { animation: modespin .9s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes modespin { from { transform: rotate(-180deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .mode:hover svg { transform: rotate(-24deg) scale(1.12); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }

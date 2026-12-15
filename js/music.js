@@ -58,31 +58,99 @@
     o.start(t); o.stop(t + .32);
   }
 
-  /* ------------------------------------------------------------ song */
-  // Fmaj9 . Dm9 . Gm9 . C13(b9-ish) : a lazy ii-V loop
-  var CHORDS = [
-    { root: 41, v: [57, 60, 64, 67] },
-    { root: 38, v: [53, 57, 60, 64] },
-    { root: 43, v: [53, 58, 62, 65] },
-    { root: 36, v: [52, 58, 62, 69] }
-  ];
-  var SCALE = [65, 67, 69, 72, 74, 77, 79];
-  var BPM = 74, beat = 60 / BPM, swing = .62;
+  /* ------------------------------------------------------------ night voices */
+  // soft detuned pad with a slow swell
+  function pad(m, t, dur, vol) {
+    var f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = .3;
+    f.connect(g); g.connect(bus);
+    [-6, 5].forEach(function (cents) {
+      var o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = mtof(m); o.detune.value = cents;
+      o.connect(f); o.start(t); o.stop(t + dur + 1.6);
+    });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 1.1);
+    g.gain.setValueAtTime(vol, t + dur - .2); g.gain.exponentialRampToValueAtTime(.0001, t + dur + 1.5);
+  }
+  // music-box / celesta bell with a long tail
+  function bell(m, t, vol) {
+    var g = ctx.createGain(), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o1.type = "sine"; o1.frequency.value = mtof(m);
+    o2.type = "sine"; o2.frequency.value = mtof(m) * 4.01; g2.gain.value = .12;
+    o1.connect(g); o2.connect(g2).connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
+    [o1, o2].forEach(function (o) { o.start(t); o.stop(t + 2.7); });
+  }
+  // a cricket somewhere in the garden
+  function cricket(t) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 4300 + Math.random() * 500; o.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0, t);
+    for (var i = 0; i < 3; i++) { var tt = t + i * .055; g.gain.linearRampToValueAtTime(.018, tt + .01); g.gain.linearRampToValueAtTime(0, tt + .035); }
+    o.start(t); o.stop(t + .2);
+  }
+
+  /* ------------------------------------------------------------ tracks */
+  var TRACKS = {
+    // DAY "Lo-fi chai": Fmaj9 . Dm9 . Gm9 . C13, a lazy ii-V loop, swung, warm keys
+    day: {
+      label: "Lo-fi chai", bpm: 74, swing: .62,
+      chords: [
+        { root: 41, v: [57, 60, 64, 67] },
+        { root: 38, v: [53, 57, 60, 64] },
+        { root: 43, v: [53, 58, 62, 65] },
+        { root: 36, v: [52, 58, 62, 69] }
+      ],
+      scale: [65, 67, 69, 72, 74, 77, 79],
+      play: function (s8, t, ch, beat, bar) {
+        if (s8 === 0) ch.v.forEach(function (m, i) { keys(m, t + i * .018, beat * 3.2, .09); });
+        if (s8 === 3 && Math.random() < .55) ch.v.slice(1).forEach(function (m) { keys(m, t, beat * 1.2, .05); });
+        if (s8 === 0) bass(ch.root, t, beat * 1.6);
+        if (s8 === 4) bass(ch.root + (Math.random() < .5 ? 7 : 12), t, beat * 1.2);
+        if (s8 === 7 && Math.random() < .4) bass(ch.root + 5, t, beat * .45);
+        if (s8 === 0 || (s8 === 5 && Math.random() < .5)) kick(t);
+        if (s8 === 2 || s8 === 6) noise(t, .12, "bandpass", 1800, .16);
+        noise(t, s8 % 2 ? .04 : .06, "highpass", 7000, s8 % 2 ? .035 : .06);
+        if (Math.random() < .16) keys(this.scale[(Math.random() * this.scale.length) | 0] + 12, t, beat * 1.4, .045);
+      }
+    },
+    // NIGHT "Moonlit lo-fi": Am9 . Fmaj9 . Cmaj7 . Em7, slow, dreamy pads,
+    // music-box melody, brushed snare, faint heartbeat kick, crickets
+    night: {
+      label: "Moonlit lo-fi", bpm: 60, swing: .56,
+      chords: [
+        { root: 45, v: [57, 60, 64, 67, 71] },
+        { root: 41, v: [57, 60, 64, 67] },
+        { root: 36, v: [55, 59, 60, 64] },
+        { root: 40, v: [52, 55, 59, 62] }
+      ],
+      scale: [69, 72, 74, 76, 79, 81, 84],
+      last: 2,
+      play: function (s8, t, ch, beat, bar) {
+        if (s8 === 0) { ch.v.forEach(function (m) { pad(m, t, beat * 4, .045); }); bass(ch.root, t, beat * 3); }
+        if (s8 === 6 && Math.random() < .5) bass(ch.root + 7, t, beat * 1.2);
+        if (s8 === 0 && bar % 2 === 0) kick(t);
+        if (s8 === 4) noise(t, .32, "bandpass", 1300, .05);                       // brushed snare
+        if (s8 % 2) noise(t, .03, "highpass", 8000, .014);                        // whisper hats
+        // a wandering music-box line: small steps through the minor pentatonic
+        if (Math.random() < (s8 % 2 ? .16 : .3)) {
+          this.last = Math.max(0, Math.min(this.scale.length - 1, this.last + ((Math.random() * 5) | 0) - 2));
+          bell(this.scale[this.last], t, .05);
+        }
+        if (Math.random() < .045) cricket(t + Math.random() * .2);
+      }
+    }
+  };
+  var track = TRACKS.day, pending = null, pendingAt = 0;
   var playing = false, nextT = 0, step = 0, timer = 0, crackle = null;
 
   function schedule() {
     while (nextT < ctx.currentTime + .15) {
-      var bar = Math.floor(step / 8) % CHORDS.length, s8 = step % 8, ch = CHORDS[bar];
-      var t = nextT + (s8 % 2 ? (swing - .5) * beat : 0) + (Math.random() - .5) * .008;
-      if (s8 === 0) ch.v.forEach(function (m, i) { keys(m, t + i * .018, beat * 3.2, .09); });
-      if (s8 === 3 && Math.random() < .55) ch.v.slice(1).forEach(function (m) { keys(m, t, beat * 1.2, .05); });
-      if (s8 === 0) bass(ch.root, t, beat * 1.6);
-      if (s8 === 4) bass(ch.root + (Math.random() < .5 ? 7 : 12), t, beat * 1.2);
-      if (s8 === 7 && Math.random() < .4) bass(ch.root + 5, t, beat * .45);
-      if (s8 === 0 || (s8 === 5 && Math.random() < .5)) kick(t);
-      if (s8 === 2 || s8 === 6) noise(t, .12, "bandpass", 1800, .16);
-      noise(t, s8 % 2 ? .04 : .06, "highpass", 7000, s8 % 2 ? .035 : .06);
-      if (Math.random() < .16) keys(SCALE[(Math.random() * SCALE.length) | 0] + 12, t, beat * 1.4, .045);
+      // switch once the volume has dipped, starting the new track on its first bar
+      if (pending && nextT >= pendingAt) { track = pending; pending = null; step = 0; }
+      var s8 = step % 8;
+      var beat = 60 / track.bpm, bar = Math.floor(step / 8), ch = track.chords[bar % track.chords.length];
+      var t = nextT + (s8 % 2 ? (track.swing - .5) * beat : 0) + (Math.random() - .5) * .008;
+      track.play(s8, t, ch, beat, bar);
       nextT += beat / 2; step++;
     }
   }
@@ -98,6 +166,17 @@
     locked: function () { return !!ctx && ctx.state !== "running"; },
     unlock: function () { return ctx && ctx.state !== "running" ? ctx.resume() : Promise.resolve(); },
     toggle: function () { return playing ? this.stop() : this.start(); },
+    label: function () { return (pending || track).label; },
+    /* day or night: crossfades into the other track at the next bar */
+    setTrack: function (name) {
+      var tr = TRACKS[name]; if (!tr || tr === (pending || track)) return;
+      if (!playing || !ctx) { track = tr; pending = null; return; }
+      pending = tr;
+      var now = ctx.currentTime; pendingAt = now + .7;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(.14, now, .35);                 // dip...
+      master.gain.setTargetAtTime(.5, now + 1.4, .6);             // ...and swell back in on the new track
+    },
     start: function () {
       if (!ensure()) return false;
       playing = true; nextT = ctx.currentTime + .08; step = 0;

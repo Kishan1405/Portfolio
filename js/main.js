@@ -418,7 +418,7 @@
       b.setAttribute("aria-label", on ? "Pause lo-fi music" : "Play lo-fi music");
       s.textContent = on ? "Pause" : "Play";
       var locked = on && Music.locked();
-      l.textContent = S.music.label;
+      l.textContent = Music.label();
       b.classList.toggle("locked", locked);
     }
     function toggle() {
@@ -447,6 +447,8 @@
     }
     Music.onstate = function () { ui(Music.playing()); };
     try { localStorage.removeItem("kv-music"); } catch (e) {}   // old builds remembered a pause
+    Music.setTrack(document.documentElement.classList.contains("dark") ? "night" : "day");
+    Music.onlabel = function () { l.textContent = Music.label(); };
     if (Music.start()) {
       ui(true);
       if (Music.locked()) evs.forEach(function (ev) { addEventListener(ev, unlock, true); });
@@ -465,6 +467,7 @@
     function paint() {
       var dark = html.classList.contains("dark");
       btn.innerHTML = X.icon(dark ? "sun" : "moon");
+      btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
       btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
       btn.title = dark ? "Light mode (D)" : "Dark mode (D)";
       var meta = $("theme-color"); if (meta) meta.content = dark ? "#0E1120" : "#F2F1EE";
@@ -475,8 +478,9 @@
       paint();
       if (window.Sky && Sky.setTheme) Sky.setTheme();
       if (window.Garden && Garden.setTheme) Garden.setTheme();
+      if (window.Music) { Music.setTrack(dark ? "night" : "day"); if (Music.onlabel) Music.onlabel(); }
       void html.offsetWidth;
-      setTimeout(function () { html.classList.remove("theming"); }, 700);
+      setTimeout(function () { html.classList.remove("theming"); }, 1150);
     }
     function set(dark, fromX, fromY) {
       store.set("kv-theme", dark ? "dark" : "light");
@@ -485,8 +489,11 @@
       var r = Math.hypot(Math.max(fromX, innerWidth - fromX), Math.max(fromY, innerHeight - fromY));
       var vt = document.startViewTransition(function () { apply(dark); });
       vt.ready.then(function () {
+        var ease = "cubic-bezier(.76, 0, .24, 1)";
         html.animate({ clipPath: ["circle(0px at " + fromX + "px " + fromY + "px)", "circle(" + r + "px at " + fromX + "px " + fromY + "px)"] },
-          { duration: 650, easing: "steps(14, end)", pseudoElement: "::view-transition-new(root)" });
+          { duration: 1100, easing: ease, pseudoElement: "::view-transition-new(root)" });
+        html.animate({ filter: ["brightness(1)", "brightness(.78)"] },
+          { duration: 1100, easing: ease, pseudoElement: "::view-transition-old(root)" });
       }).catch(function () {});
     }
     function toggle(e) {
