@@ -9,6 +9,7 @@
     if (!AC) return null;
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
     ctx = new AC();
+    ctx.onstatechange = function () { if (window.Music && Music.onstate) Music.onstate(); };
     master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
     var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.Q.value = .4; lp.connect(master);
     bus = lp;
@@ -94,6 +95,8 @@
 
   var Music = {
     playing: function () { return playing; },
+    locked: function () { return !!ctx && ctx.state !== "running"; },
+    unlock: function () { return ctx && ctx.state !== "running" ? ctx.resume() : Promise.resolve(); },
     toggle: function () { return playing ? this.stop() : this.start(); },
     start: function () {
       if (!ensure()) return false;

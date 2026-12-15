@@ -223,9 +223,16 @@
     $("me-txt").innerHTML = '<p class="lead">' + esc(m.lead) + "</p>" + m.paras.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
     $("me-txt").setAttribute("data-rv", "");
     $("pol").setAttribute("data-rv", "");
-    var img = $("pol-img"), cv = $("pol-cv"), pol = $("pol"), cap = $("pol-cap"), busy = false, px = false;
-    cap.textContent = m.cap;
+    var img = $("pol-img"), cv = $("pol-cv"), pol = $("pol"), cap = $("pol-cap"), hint = $("pol-hint"), btn = $("pol-btn"), busy = false, px = true;
+    function label() {
+      cap.textContent = px ? m.capPx : m.cap;
+      hint.textContent = px ? "Click to reveal" : "Click to pixelate";
+      btn.setAttribute("aria-label", px ? "Click to reveal the full photo" : "Click to switch back to pixel art");
+    }
+    pol.classList.add("pxl"); label();      // pixel art by default
+    img.addEventListener("load", function () { if (px && !busy) frame("d"); });
     img.src = m.photo;
+    if (img.complete && img.naturalWidth) frame("d");
 
     var dith = null;
     /* pixel version: downsample, build a small palette with k-means, map with a light ordered dither */
@@ -270,7 +277,7 @@
         if (i < seq.length) { frame(seq[i++]); setTimeout(step, 70); return; }
         px = !px; busy = false;
         if (!px) pol.classList.remove("pxl");
-        cap.textContent = px ? m.capPx : m.cap;
+        label();
         if (window.SFX) SFX.pop();
       })();
     }
@@ -387,17 +394,38 @@
   }
 
   /* ------------------------------------------------------------ music */
+  /* Music plays by default. Browsers keep audio muted until the visitor's first
+     click, tap or key press, so the player starts right away and the sound comes
+     in on that first interaction. A pause is remembered for the next visit. */
   function music() {
-    var b = $("tune"), s = $("tune-s");
-    $("tune-l").textContent = S.music.label;
+    var b = $("tune"), s = $("tune-s"), l = $("tune-l"), skip = false;
     $("tune-i").innerHTML = X.icon("record");
-    function toggle() {
-      var on = Music.toggle();
+    function ui(on) {
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
       b.setAttribute("aria-label", on ? "Pause lo-fi music" : "Play lo-fi music");
       s.textContent = on ? "Pause" : "Play";
+      l.textContent = on && Music.locked() ? "Click anywhere for sound" : S.music.label;
     }
-    b.addEventListener("click", toggle);
+    function toggle() {
+      var on = Music.toggle();
+      store.set("kv-music", on ? "on" : "off");
+      ui(on);
+    }
+    b.addEventListener("click", function () { if (skip) { skip = false; return; } toggle(); });
+
+    var evs = ["pointerdown", "keydown", "touchend"];
+    function done() { evs.forEach(function (ev) { removeEventListener(ev, unlock, true); }); }
+    function unlock(e) {
+      done();
+      if (!Music.playing() || !Music.locked()) return;
+      if (b.contains(e.target)) skip = true;   // first click on the player only unmutes it
+      Music.unlock().then(function () { ui(Music.playing()); });
+    }
+    Music.onstate = function () { ui(Music.playing()); };
+    if (store.get("kv-music") !== "off" && Music.start()) {
+      ui(true);
+      if (Music.locked()) evs.forEach(function (ev) { addEventListener(ev, unlock, true); });
+    } else ui(false);
     return toggle;
   }
 
