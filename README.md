@@ -12,7 +12,8 @@ Design inspired by [Kathyaini Chirrareddigari's portfolio](https://www.kathyaini
 - **Live project mocks**: animated PitWall agent pipeline and F1 Apex streaming RAG chat.
 - **Pixel portrait**: click the polaroid to pixelate the photo (k-means palette + dither).
 - **Film reel**: procedural pixel scenes; winds sideways as you scroll, drag, or use arrow keys. Hover a frame for its story.
-- **Pixel garden**: flowers sway, lean away from the cursor; click to plant one.
+- **Data-bit cursor trail**: pixel 0s and 1s fall off the cursor.
+- **AI garden**: pixel bots, chat bubbles, brains, GPU chips and AI sparkles grow at the bottom. Hover (or touch and hold) and the cursor becomes a DATA bucket that pours bits on them: they wake up, light up, grow and talk. Overfeed one and it hallucinates.
 - **Lo-fi music**: generated live with the Web Audio API (no audio files).
 - **Shortcuts**: `B` blueprint mode, `M` music, `S` sky.
 - Responsive, keyboard accessible, respects `prefers-reduced-motion`.
@@ -40,7 +41,8 @@ js/data.js        content
 js/pixel.js       sprite + dither helpers, pixel icons
 js/sky.js         live sky
 js/reel.js        film reel scenes + winding
-js/garden.js      pixel garden
+js/garden.js      AI garden + data bucket
+js/trail.js       data-bit cursor trail
 js/music.js       generative music + sound effects
 js/main.js        rendering + interactions
 assets/           photo, resume, favicon

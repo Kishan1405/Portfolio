@@ -291,7 +291,7 @@
     $("f-in").innerHTML = esc(F.madeIn[0]) + "<br>" + esc(F.madeIn[1]);
     $("f-find").innerHTML = '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:' + esc(L.email) + '">Email</a> · <a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub</a><br>' +
       '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a> · <a href="#top">Back to top ↑</a>';
-    $("f-credit").innerHTML = "Press <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Click the garden to plant a flower. " + esc(F.credit) + ".";
+    $("f-credit").innerHTML = "Press <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Hover the garden to water the bots with data (do not overfeed them). " + esc(F.credit) + ".";
     $("contact").setAttribute("data-rv", "");
   }
 

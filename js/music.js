@@ -138,6 +138,7 @@
     tick: function () { blip(1800, 1200, .025, "square", .04); },
     pop: function () { blip(520, 1040, .09, "square", .1); },
     click: function () { blip(900, 600, .05, "square", .08); },
+    glitch: function () { blip(1400, 90, .22, "sawtooth", .08); setTimeout(function () { blip(300, 1600, .12, "square", .06); }, 90); },
     cord: function (open) { blip(open ? 300 : 500, open ? 700 : 220, .14, "triangle", .2); }
   };
 })();
