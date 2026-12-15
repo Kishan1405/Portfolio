@@ -312,6 +312,7 @@
     send: function () { arp([440, 660], .05, "square", .06); },
     heart: function () { arp([659, 784, 988, 1319], .06, "triangle", .09); },
     poke: function () { arp([880, 1175], .04, "square", .06); },
+    nope: function () { arp([330, 247], .08, "square", .06); },
     party: function () { arp([523, 659, 784, 1047, 784, 1047, 1319], .09, "square", .06); },
     // little pixel "power on" arpeggio for the enter screen
     enter: function () {

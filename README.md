@@ -42,6 +42,8 @@ The chat works without any setup (premade answers). To turn on the AI for typed 
 
 Never put the key in the repo. The facts the AI may use are in `api/ask.js` (keep them in step with `js/data.js`); premade chips, answers, commands, quips and placeholders are in `js/data.js` under `ask`. Limits: 300-character questions, short answers, 6 questions per minute and 40 per day per visitor (best effort), 20 per day per browser.
 
+**Guardrails (to protect credits):** the bot only talks about Kishan and this site. A free server-side gate (`gate()` in `api/ask.js`) runs before any AI call: questions with no link to Kishan, writing/coding/translation tasks and prompt-injection attempts are declined with a friendly "stick to Kishan" reply at zero cost, and the mascot shakes its head. The model is also told to answer `[[off]]` for anything off-topic (backstop). Repeated off-topic attempts (6 in 10 minutes) trigger a 10 minute cooldown. Declined questions do not count toward the daily quota. Edit the keyword lists in `api/ask.js` if a legitimate question gets declined.
+
 ## Run locally
 ```bash
 python3 -m http.server 8000

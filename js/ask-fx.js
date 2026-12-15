@@ -156,6 +156,9 @@
       var beat = Math.floor(t * 4.5) % 2;
       p.eye = "happy"; p.mouth = (Math.floor(t * 2.2) % 2) ? "open" : "smile"; p.dx = beat ? 1 : -1; p.dy = beat ? -1 : 0;
       p.armL = beat ? 1 : 0; p.armR = beat ? 0 : 1; p.legL = beat ? 1 : 0; p.legR = beat ? 0 : 1; p.cheeks = true;
+    } else if (eff === "nope") {
+      var sh = Math.floor(t * 11) % 2;
+      p.eye = "open"; p.mouth = "flat"; p.dx = sh ? 1 : -1; p.look = { x: sh ? -1 : 1, y: 0 };
     } else if (eff === "glitch") {
       p.eye = "glitch"; p.mouth = (Math.floor(t * 14) % 2) ? "open" : "flat"; p.glitch = true; p.dx = (Math.random() * 3 | 0) - 1;
     }

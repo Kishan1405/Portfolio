@@ -315,7 +315,8 @@ window.SITE = {
       offline: "I can't reach my AI brain right now, so I can only answer the suggested questions. For anything else, contact Kishan directly.",
       rate: "That's a lot of questions at once. Give it a minute, or contact Kishan directly.",
       limit: "You've reached today's question limit here, but the suggested questions still work. For anything else, contact Kishan directly.",
-      long: "We've covered a lot! To keep going, it's best to contact Kishan directly."
+      long: "We've covered a lot! To keep going, it's best to contact Kishan directly.",
+      cooldown: "Let's keep it to questions about Kishan. Take a short break and come back in a few minutes, or contact him directly."
     }
   },
 

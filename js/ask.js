@@ -214,8 +214,12 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (res) {
         clearTimeout(timer); typing(false);
+        if (res.s === 200 && res.j && res.j.off) {          // off-topic: politely declined, no credits used, not counted
+          turns--; mood("nope", 1000); sfx("nope"); lastTopic = null;
+          return reply(res.j.a, null, { bare: true, keep: true });
+        }
         if (res.s === 200 && res.j && res.j.a) { bump(); return reply(res.j.a).then(function (a) { remember(text, a); lastTopic = bestChip(text + " " + a); }); }
-        if (res.s === 429) return reply(A.lines.rate, [{ label: "Email Kishan", email: true }]);
+        if (res.s === 429) return reply(res.j && res.j.error === "cooldown" ? A.lines.cooldown : A.lines.rate, [{ label: "Email Kishan", email: true }]);
         return fallback(text);
       })
       .catch(function () { clearTimeout(timer); typing(false); return fallback(text); })
@@ -251,7 +255,7 @@
   }
 
   /* ------------------------------------------------------------ mood text, sleeping, placeholders */
-  var MOOD_TXT = { idle: "online", listening: "listening…", thinking: "thinking…", talking: "typing…", sleepy: "zzz…", happy: "happy", surprised: "whoa!", glitch: "ERR0R?!", dance: "vibing" };
+  var MOOD_TXT = { idle: "online", listening: "listening…", thinking: "thinking…", talking: "typing…", sleepy: "zzz…", happy: "happy", surprised: "whoa!", glitch: "ERR0R?!", dance: "vibing", nope: "nope" };
   function setPlaceholder() {
     if (document.activeElement === input || input.value) return;
     input.placeholder = A.placeholders[phIdx++ % A.placeholders.length];
