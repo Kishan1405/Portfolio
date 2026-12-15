@@ -287,8 +287,32 @@
     else { tone(c, te, 120, 60, .16, .3); nz(c, te, .05, "lowpass", 900, 1, .2); }
   }
 
+  /* assistant voice: a tiny blip per few letters (higher by day, softer and lower at night) */
+  var DAY_V = [523, 587, 659, 698, 784], NIGHT_V = [330, 392, 440, 494, 523];
+  function talk(night) {
+    var c = sctx(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain(), t = c.currentTime, v = night ? NIGHT_V : DAY_V;
+    o.type = night ? "triangle" : "square"; o.frequency.setValueAtTime(v[(Math.random() * v.length) | 0], t);
+    g.gain.setValueAtTime(night ? .05 : .03, t); g.gain.exponentialRampToValueAtTime(.0001, t + .055);
+    o.connect(g).connect(sfxOut); o.start(t); o.stop(t + .07);
+  }
+  function arp(freqs, step, type, vol) {
+    var c = sctx(); if (!c) return;
+    freqs.forEach(function (f, i) {
+      var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * step;
+      o.type = type || "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .08, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + step * 1.6);
+      o.connect(g).connect(sfxOut); o.start(t); o.stop(t + step * 1.7);
+    });
+  }
+
   window.SFX = {
     blind: blind,
+    talk: talk,
+    send: function () { arp([440, 660], .05, "square", .06); },
+    heart: function () { arp([659, 784, 988, 1319], .06, "triangle", .09); },
+    poke: function () { arp([880, 1175], .04, "square", .06); },
+    party: function () { arp([523, 659, 784, 1047, 784, 1047, 1319], .09, "square", .06); },
     // little pixel "power on" arpeggio for the enter screen
     enter: function () {
       armed = true; var c = sctx(); if (!c) return;

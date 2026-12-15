@@ -13,7 +13,7 @@ Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, C
 - **Section rail** with scroll-spy (desktop).
 - **Live project mocks**: animated PitWall agent pipeline and F1 Apex streaming RAG chat.
 - **Case studies**: each project opens a full case study over the page (`#/work/pitwall`, `#/work/f1-apex`): overview, problem, an interactive pipeline diagram you can hover or tap (F1 Apex has a cache hit and a cache miss path), key decisions, stats and stack. Deep-linkable, back button and `Esc` work, and the music and sky keep going. Switches with a pixel-block wipe.
-- **Ask Kishan**: a pixel chat window. The suggested questions have premade answers (instant, free). Anything typed goes to a small AI (Gemini via OpenRouter) that only knows the facts in `api/ask.js`; if it is unavailable the closest premade answer is used. A floating "Ask Kishan" pill reaches it from anywhere.
+- **Ask Kishan**: a pixel chat window. The suggested questions have premade answers (instant, free). Anything typed goes to a small AI (Gemini via OpenRouter) that only knows the facts in `api/ask.js`; if it is unavailable the closest premade answer is used. A floating "Ask Kishan" pill reaches it from anywhere. The window has a pixel mascot that lives in a tiny scene (sunny meadow by day, moonlit meadow with a nightcap and fireflies at night): it blinks, follows your cursor, thinks, talks, dozes off, and reacts when you click it (five quick clicks start party mode). Typed commands are premade and free: `/joke`, `/dance`, `/hallucinate`, `/chai`, `/help`. Answers have heart and copy reactions, "Try next" suggestions follow the conversation, and the voice (soft blips while it types) has a mute button.
 - **Journey**: a pixel career map. A little avatar walks down the path as you scroll and lights each stop (work, community, education, certificates).
 - **Contact**: availability status, copy-email button (with fallback), live local time, and links.
 - **Link previews**: Open Graph and Twitter cards with a branded `assets/og.png`, canonical URL, JSON-LD, `robots.txt` and `sitemap.xml`.
@@ -40,7 +40,7 @@ The chat works without any setup (premade answers). To turn on the AI for typed 
 2. In Vercel, open the project, then Settings, Environment Variables, and add `OPENROUTER_API_KEY` (Production and Preview). Optional: `ASK_MODEL` (default `google/gemini-2.5-flash`) and `ASK_FALLBACK_MODEL` (default `google/gemini-2.5-flash-lite`); check the exact model IDs on openrouter.ai/models.
 3. Redeploy. Open `/api/ask` in a browser: `{"ok":true,"configured":true}` means it is live.
 
-Never put the key in the repo. The facts the AI may use are in `api/ask.js` (keep them in step with `js/data.js`); premade chips and answers are in `js/data.js` under `ask`. Limits: 300-character questions, short answers, 6 questions per minute and 40 per day per visitor (best effort), 20 per day per browser.
+Never put the key in the repo. The facts the AI may use are in `api/ask.js` (keep them in step with `js/data.js`); premade chips, answers, commands, quips and placeholders are in `js/data.js` under `ask`. Limits: 300-character questions, short answers, 6 questions per minute and 40 per day per visitor (best effort), 20 per day per browser.
 
 ## Run locally
 ```bash
@@ -66,7 +66,8 @@ js/enter.js       pixel enter screen
 js/mocks.js       animated project screens
 js/cases.js       case study reader, router, flow diagram
 js/journey.js     career map
-js/ask.js         Ask Kishan chat window
+js/ask.js         Ask Kishan chat window (chips, commands, reactions)
+js/ask-fx.js      Ask Kishan mascot, scene and particle effects
 api/ask.js        Ask Kishan server function (facts, rules, rate limits)
 js/main.js        rendering + interactions
 assets/           photo, pixel avatar, link-preview image, resume, icons

@@ -202,6 +202,58 @@
       "...k...",
       "...k..."
     ],
+    gear: [
+      "...k...",
+      ".k.k.k.",
+      "..kkk..",
+      "kkk.kkk",
+      "..kkk..",
+      ".k.k.k.",
+      "...k..."
+    ],
+    heartO: [
+      ".kk.kk.",
+      "k..k..k",
+      "k.....k",
+      ".k...k.",
+      "..k.k..",
+      "...k..."
+    ],
+    heartR: [
+      ".rr.rr.",
+      "rrrrrrr",
+      "rrrrrrr",
+      ".rrrrr.",
+      "..rrr..",
+      "...r..."
+    ],
+    sndOn: [
+      "...k....k.",
+      "..kk.k...k",
+      "kkkk..k..k",
+      "kkkk..k..k",
+      "kkkk..k..k",
+      "..kk.k...k",
+      "...k....k."
+    ],
+    sndOff: [
+      "...k......",
+      "..kk......",
+      "kkkk.k..k.",
+      "kkkk..kk..",
+      "kkkk..kk..",
+      "..kk.k..k.",
+      "...k......"
+    ],
+    trash: [
+      "..kkkk..",
+      "kkkkkkkk",
+      ".k.kk.k.",
+      ".k.kk.k.",
+      ".k.kk.k.",
+      ".k.kk.k.",
+      ".kkkkkk."
+    ],
     flag: [
       "kkkkkkkk....",
       "kbbbbbbkk...",

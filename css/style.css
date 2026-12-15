@@ -742,6 +742,90 @@ html.case-open .ask-fab, html.entering .ask-fab { display: none; }
   .ask-fab { left: 14px; bottom: 14px; padding: 10px 12px; }
 }
 
+/* ============================================================ ask kishan, the playful layer */
+.ask-win { position: relative; overflow: hidden; }
+.ask-bar > i:nth-child(1) { background: #E0483E; } .ask-bar > i:nth-child(2) { background: #F4C542; } .ask-bar > i:nth-child(3) { background: #3E9A56; }
+html.dark .ask-bar > i { opacity: .8; }
+.ask-st { gap: 10px; }
+.ask-mood { min-width: 74px; text-align: right; color: var(--muted); }
+.ask-ib { width: 28px; height: 24px; display: grid; place-items: center; border: 1.5px solid transparent; color: var(--ink); transition: border-color .15s, background .15s; }
+.ask-ib:hover, .ask-ib:focus-visible { border-color: var(--ink); background: var(--bg); }
+.ask-ib .px { width: 20px; } .ask-ib .px-trash { width: 16px; }
+
+.ask-stage { position: relative; height: 128px; border-bottom: 1.5px solid var(--ink); overflow: hidden; background: var(--bg); }
+.ask-stage canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.stage-q {
+  position: absolute; top: 12px; left: 200px; max-width: min(250px, 60%); z-index: 2; pointer-events: none;
+  background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--accent);
+  padding: 8px 10px; font: 400 12px/1.35 var(--fm); opacity: 0; transform: translateY(5px); transition: opacity .15s, transform .22s steps(3);
+}
+.stage-q::before { content: ""; position: absolute; left: -7px; bottom: 9px; width: 8px; height: 8px; background: var(--card); border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg); }
+.stage-q.on { opacity: 1; transform: none; }
+.ask-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; image-rendering: pixelated; }
+.ask-win.glitching .ask-bar, .ask-win.glitching .ask-log { animation: glx .18s steps(2) infinite; }
+@keyframes glx { 50% { transform: translateX(1px); filter: hue-rotate(40deg); } }
+
+.ask-log { max-height: min(320px, 38vh); min-height: 110px; padding: 20px 18px 8px; }
+.msg { --bb: var(--ink); animation: msgin .32s steps(5); }
+.msg.u { animation-name: msgin-u; }
+@keyframes msgin-u { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.msg .av { background: var(--bg); transition: transform .2s steps(2); }
+.msg.a:last-child .av { animation: avbob 1.6s steps(1) infinite; }
+@keyframes avbob { 0%, 55% { transform: none; } 56%, 100% { transform: translateY(-2px); } }
+.bub { position: relative; border-color: var(--bb); }
+.msg.a .bub::before { content: ""; position: absolute; left: -7px; top: 13px; width: 8px; height: 8px; background: var(--bg); border-left: 1.5px solid var(--bb); border-bottom: 1.5px solid var(--bb); transform: rotate(45deg); }
+.msg.u .bub::before { content: ""; position: absolute; right: -7px; top: 13px; width: 8px; height: 8px; background: var(--accent); border-right: 1.5px solid var(--accent); border-top: 1.5px solid var(--accent); transform: rotate(45deg); }
+.msg.typing .bub { gap: 10px; }
+.msg.typing .bub i { background: var(--accent); }
+.gear { display: block; width: 14px; }
+.gear .px { width: 14px; color: var(--accent); animation: gspin 1.1s steps(8) infinite; }
+@keyframes gspin { to { transform: rotate(360deg); } }
+.tl { font: 400 12px/1 var(--fm); color: var(--muted); letter-spacing: .02em; }
+.bub.glitchy { color: #fff; background: #16171A; border-color: #FF3BD4; text-shadow: -1px 0 #00E1FF, 1px 0 #FF3BD4; animation: glt .2s steps(2) infinite; }
+@keyframes glt { 50% { transform: translate(1px, -1px); } }
+
+.ask-react { display: flex; gap: 6px; margin-top: 9px; }
+.ask-rb { display: inline-flex; align-items: center; gap: 7px; font: 400 11px/1 var(--fm); color: var(--muted); padding: 6px 8px; border: 1.5px solid var(--line2); background: transparent; transition: color .15s, border-color .15s, background .15s; }
+.ask-rb:hover, .ask-rb:focus-visible { color: var(--ink); border-color: var(--ink); }
+.ask-rb.on { color: #E0483E; border-color: #E0483E; background: rgba(224, 72, 62, .08); }
+.ask-rb .px { width: 14px; } .ask-rb .px-copy { width: 11px; } .ask-rb .px-check { width: 10px; }
+.ask-rb.on .px { animation: pulse .35s steps(3); }
+@keyframes pulse { 50% { transform: scale(1.35); } }
+
+.ask-try { margin: 14px 18px 0; font: 400 10.5px/1 var(--fm); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ask-chips { padding: 9px 18px 10px; }
+.chipq { animation: chipin .3s steps(3); }
+@keyframes chipin { from { opacity: 0; transform: translateY(6px); } }
+.ask-hint { margin: 0; padding: 0 18px 14px; font: 400 11.5px/1.9 var(--fm); color: var(--faint); }
+.hint-cmd { font: 500 11.5px/1 var(--fm); color: var(--accent); padding: 2px 4px; border-bottom: 1.5px dashed var(--accent); margin-right: 2px; }
+.hint-cmd:hover { background: var(--accent-soft); }
+.ask-send.fly .ask-sendi { animation: fly .38s steps(5); }
+@keyframes fly { 40% { transform: translateX(16px); opacity: 0; } 41% { transform: translateX(-16px); } 100% { transform: none; opacity: 1; } }
+.ask-win.snooze .ask-bar .led { background: #8D9097; box-shadow: none; animation: none; }
+
+/* night: a moonlit window */
+html.dark .ask-win { box-shadow: 0 0 0 1px rgba(125, 166, 255, .22), 0 0 44px rgba(125, 166, 255, .1), 6px 8px 0 var(--shadow); border-color: rgba(125, 166, 255, .55); }
+html.dark .ask-bar, html.dark .ask-stage, html.dark .ask-form { border-color: rgba(125, 166, 255, .4); }
+html.dark .msg.a { --bb: rgba(125, 166, 255, .55); }
+html.dark .msg.a .bub { box-shadow: 0 0 16px rgba(125, 166, 255, .1); }
+html.dark .msg.a .av { border-color: rgba(125, 166, 255, .55); box-shadow: 0 0 12px rgba(125, 166, 255, .15); }
+html.dark .chipq { border-color: rgba(125, 166, 255, .6); }
+html.dark .ask-send { background: var(--accent); color: #0E1120; border-color: var(--accent); }
+html.dark .ask-send .px { color: #0E1120; }
+html.dark .ask-send:hover:not(:disabled) { background: #B9CEFF; }
+html.dark .stage-q { border-color: rgba(125, 166, 255, .6); }
+
+@media (max-width: 640px) {
+  .ask-stage { height: 104px; }
+  .ask-mood { display: none; }
+  .ask-log { max-height: 330px; padding: 16px 14px 6px; }
+  .ask-try { margin: 12px 14px 0; } .ask-chips { padding: 8px 14px 8px; } .ask-hint { padding: 0 14px 12px; }
+  .stage-q { max-width: 56%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg, .msg.u, .chipq, .gear .px, .ask-send.fly .ask-sendi, .msg.a:last-child .av { animation: none !important; }
+}
+
 /* --------------------------------------------------------- enter screen */
 html.entering, html.entering body { overflow: hidden; }
 .enter {
