@@ -5,6 +5,7 @@
 Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, CSS and JavaScript: no framework, no build step. All pixel art is drawn in code and all sound is synthesised in the browser.
 
 ## Features
+- **Pixel enter screen**: a small boot screen ("click to enter") so the music can play from the first second; it leaves with a pixel dissolve.
 - **Live pixel sky**: follows the time of day in Rajkot and real weather from [Open-Meteo](https://open-meteo.com) (free, no API key). Clouds, sun and moon, stars, birds, rain.
 - **Window blind + pull cord**: pull (or click) the cord and a slatted roller blind rolls down over the sky, with its own sound (cord tug, slat clicks, fabric whoosh, thud). Pull again and it rolls back up. The cord rides the blind, peeks it on hover and can reverse mid-roll. The choice is remembered.
 - **Typewriter greeting**: Namaste, Kem cho, then Good Morning/Afternoon/Evening.
@@ -45,6 +46,7 @@ js/reel.js        film reel scenes + winding
 js/garden.js      AI garden, data centres, data bucket
 js/trail.js       data-bit cursor trail
 js/music.js       generative music + sound effects
+js/enter.js       pixel enter screen
 js/main.js        rendering + interactions
 assets/           photo, resume, favicon
 ```

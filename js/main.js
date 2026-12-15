@@ -469,12 +469,14 @@
     header(); hero(); now(); work(); recognition(); me(); footer();
     Sky.init();
     var toggleSky = cord(), toggleMusic = music();
-    greet(); tips(); rail(); reveal();
+    Enter.on(greet); tips(); rail(); reveal();
     Reel.init(); Garden.init();
 
     var go = function () { document.querySelector(".hero").classList.add("in"); $("h1").classList.add("in"); };
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(go); });
-    setTimeout(go, 1200);
+    Enter.on(function () {
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(go); });
+      setTimeout(go, 1200);
+    });
 
     addEventListener("keydown", function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;

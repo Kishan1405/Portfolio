@@ -177,6 +177,17 @@
 
   window.SFX = {
     blind: blind,
+    // little pixel "power on" arpeggio for the enter screen
+    enter: function () {
+      armed = true; var c = sctx(); if (!c) return;
+      if (c.state === "suspended") c.resume();
+      [523, 659, 784, 1047].forEach(function (f, i) {
+        var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .02 + i * .07;
+        o.type = "square"; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+        o.connect(g).connect(sfxOut); o.start(t); o.stop(t + .18);
+      });
+    },
     tick: function () { blip(1800, 1200, .025, "square", .04); },
     pop: function () { blip(520, 1040, .09, "square", .1); },
     click: function () { blip(900, 600, .05, "square", .08); },
