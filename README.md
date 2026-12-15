@@ -5,7 +5,7 @@ Design inspired by [Kathyaini Chirrareddigari's portfolio](https://www.kathyaini
 
 ## Features
 - **Live pixel sky**: follows the time of day in Rajkot and real weather from [Open-Meteo](https://open-meteo.com) (free, no API key). Clouds, sun/moon, stars, birds, rain.
-- **Pull cord**: drag (or click) the cord top-right to close/open the sky window. Choice is remembered.
+- **Window blind + pull cord**: pull (or click) the cord and a slatted roller blind rolls down over the sky, with synthesised sound (cord tug, slat clicks, fabric whoosh, thud); pull again and it rolls back up. The cord rides the blind, peeks it on hover and can reverse mid-roll. Choice is remembered.
 - **Typewriter greeting**: Namaste, Kem cho, then Good Morning/Afternoon/Evening.
 - **Hover notes** on the italic headline phrases, draggable sticker tags, timeline ruler.
 - **Section rail** with scroll-spy (desktop).

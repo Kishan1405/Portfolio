@@ -341,55 +341,67 @@
   }
 
   /* ------------------------------------------------------------ cord */
+  /* The pull cord rides the bottom rail of the window blind. Pull it (or click)
+     to roll the blind down over the sky, or back up. */
   function cord() {
-    var el = $("cord"), lbl = el.querySelector(".cord-lbl"), tipEl = $("cord-tip");
+    var el = $("cord"), lbl = el.querySelector(".cord-lbl"), tipEl = $("cord-tip"), skyEl = $("sky");
     el.querySelector(".cord-knob").innerHTML = X.icon("knob");
-    var REST = 78, y = 0, v = 0, raf = 0, drag = null;
-    function rest() { REST = parseFloat(getComputedStyle(el).getPropertyValue("--rest")) || 78; set(); }
+    var REST = 78, x = 0, v = 0, pull = 0, hov = 0, held = false, used = false, raf = 0, y0 = null, dy = 0;
+    function rest() { REST = parseFloat(getComputedStyle(el).getPropertyValue("--rest")) || 78; sync(); }
     addEventListener("resize", rest);
-    function set() { el.style.setProperty("--cy", (REST + y) + "px"); }
-    function sync() {
-      var open = Sky.open;
+    function target() { return (Sky.open ? Sky.shade * skyEl.offsetHeight : 0) + pull + hov; }
+    function tick() {
+      raf = 0;
+      var tg = target();
+      if (X.reduced || held) { x = tg; v = 0; } else { v = (v + (tg - x) * .08) * .66; x += v; }
+      el.style.setProperty("--cy", (REST + x).toFixed(1) + "px");
+      if (Math.abs(tg - x) > .25 || Math.abs(v) > .25 || Sky.animating()) raf = requestAnimationFrame(tick);
+      else { x = tg; el.style.setProperty("--cy", (REST + tg).toFixed(1) + "px"); }
+    }
+    function sync() { if (!raf) raf = requestAnimationFrame(tick); }
+    Sky.onframe = sync;
+    function labels() {
+      var open = Sky.open && !Sky.closing;
       el.setAttribute("aria-pressed", open);
       el.setAttribute("aria-label", open ? "Close the window: hide the live sky" : "Open the window: show the live sky");
       lbl.textContent = open ? "Close window" : "Open window";
       tipEl.innerHTML = Sky.describe() + "<br>Pull the cord to " + (open ? "close" : "open") + " the window.";
     }
-    function spring() {
-      raf = 0;
-      v += -y * .18; v *= .78; y += v;
-      if (Math.abs(y) < .3 && Math.abs(v) < .3) { y = 0; v = 0; set(); return; }
-      set(); raf = requestAnimationFrame(spring);
-    }
-    function release() { if (!raf) raf = requestAnimationFrame(spring); }
     function toggle() {
-      Sky.setOpen(!Sky.open); store.set("kv-sky", Sky.open ? "on" : "off");
-      if (window.SFX) SFX.cord(Sky.open);
-      el.classList.remove("nudge");
+      used = true;
+      el.classList.add("hush");                 // tooltip steps aside while the blind moves
+      Sky.toggle();
+      store.set("kv-sky", Sky.open && !Sky.closing ? "on" : "off");
+      labels(); sync();
     }
-    el.addEventListener("pointerdown", function (e) {
-      drag = { y0: e.clientY, max: 0 }; el.setPointerCapture(e.pointerId);
-      cancelAnimationFrame(raf); raf = 0;
-    });
+    // idle hint: every so often the cord dips, as if a breeze caught it (until it's been used)
+    setTimeout(function nudge() {
+      if (!used && !held && !hov && !Sky.animating() && !document.hidden && !X.reduced) {
+        pull = 7; sync(); setTimeout(function () { if (!held) { pull = 0; sync(); } }, 170);
+      }
+      if (!used) setTimeout(nudge, 7000);
+    }, 3200);
+
+    el.addEventListener("pointerdown", function (e) { y0 = e.clientY; dy = 0; held = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} });
     el.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var d = Math.max(0, e.clientY - drag.y0);
-      y = 70 * (1 - Math.exp(-d / 70)); // rubber band
-      drag.max = Math.max(drag.max, d); set();
+      if (y0 == null) return;
+      dy = Math.max(0, e.clientY - y0); pull = 50 * (1 - Math.exp(-dy / 50)); sync();
     });
     function up() {
-      if (!drag) return;
-      var pulled = drag.max; drag = null;
-      if (pulled < 6) { y = 0; v = 14; }   // a plain click: little tug
-      toggle(); release();
+      if (y0 == null) return;
+      y0 = null; held = false; pull = 0; sync();
+      if (dy > 16 || dy < 6) toggle();          // a real pull, or a plain click
     }
     el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", function () { drag = null; release(); });
-    el.addEventListener("click", function (e) { if (e.detail === 0) { v = 14; toggle(); release(); } }); // keyboard
-    Sky.on(sync);
+    el.addEventListener("pointercancel", function () { y0 = null; held = false; pull = 0; sync(); });
+    el.addEventListener("click", function (e) { if (e.detail === 0) toggle(); }); // keyboard
+    // hover: the cord dips and the blind peeks down a little
+    el.addEventListener("pointerenter", function () { hov = 6; sync(); Sky.peek(.08); labels(); });
+    el.addEventListener("pointerleave", function () { hov = 0; sync(); Sky.unpeek(); el.classList.remove("hush"); });
+    el.addEventListener("blur", function () { el.classList.remove("hush"); });
+    Sky.on(labels);
     if (store.get("kv-sky") === "off") Sky.setOpen(false);
-    el.classList.add("nudge");
-    rest(); sync();
+    rest(); labels();
     return toggle;
   }
 
@@ -456,7 +468,7 @@
       var k = e.key.toLowerCase();
       if (k === "b") blueprint();
       else if (k === "m") toggleMusic();
-      else if (k === "s") { toggleSky(); toast(Sky.open ? "Window open" : "Window closed"); }
+      else if (k === "s") { toggleSky(); toast(Sky.open && !Sky.closing ? "Window opening" : "Window closing"); }
     });
 
     if (!/^#/.test(location.hash)) scrollTo(0, 0);

@@ -54,10 +54,8 @@ img, canvas, svg { display: block; }
 /* ------------------------------------------------------------------ sky */
 .sky {
   position: fixed; inset: 0 0 auto 0; height: 210px; z-index: 0; pointer-events: none;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path .6s steps(10), opacity .3s;
+  transition: opacity .3s;
 }
-.sky.off { clip-path: inset(0 0 100% 0); }
 .sky canvas { width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* ----------------------------------------------------------------- cord */
@@ -88,6 +86,7 @@ img, canvas, svg { display: block; }
   opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s, transform .2s steps(3);
 }
 .cord:hover .cord-tip, .cord:focus-visible .cord-tip { opacity: 1; transform: none; }
+.cord.hush .cord-tip { opacity: 0; transform: translateY(-4px); }
 .cord-tip b { font-weight: 500; color: var(--accent); }
 
 /* ----------------------------------------------------------------- rail */

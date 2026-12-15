@@ -134,7 +134,49 @@
     g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g).connect(sfxOut); o.start(t); o.stop(t + dur + .02);
   }
+  /* the window blind: cord tug, slat clicks that follow the blind's speed
+     (slow, fast, slow), a soft fabric whoosh, then a thud (closed) or a light click (open) */
+  function nz(c, t, dur, type, freq, q, vol) {
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = sfxNoise(c); f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.004, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f).connect(g).connect(bOut(c)); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+    return g;
+  }
+  function tone(c, t, f0, f1, dur, vol) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(bOut(c)); o.start(t); o.stop(t + dur + .02);
+  }
+  var bo = null;
+  function bOut(c) { if (!bo) { bo = c.createGain(); bo.gain.value = 1.8; bo.connect(sfxOut); } return bo; } // ~.55 overall
+  var nbuf = null;
+  function sfxNoise(c) {
+    if (nbuf) return nbuf;
+    nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    var d = nbuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return nbuf;
+  }
+  function blind(opening, delay, dur) {
+    var c = sctx(); if (!c) return;
+    if (c.state === "suspended") c.resume();
+    var t0 = c.currentTime + .01;
+    nz(c, t0, .035, "bandpass", 2400, 3, .35); tone(c, t0, 260, 140, .09, .18);          // cord tug
+    var ts = t0 + delay, n = Math.round(dur * 34);
+    for (var i = 0; i < n; i++) {                                                     // slats
+      var u = i / n, tt = ts + dur * (u < .5 ? Math.cbrt(u / 4) : 1 - Math.cbrt((1 - u) / 4)), sp = Math.sin(Math.PI * u);
+      nz(c, tt + Math.random() * .006, .018, "bandpass", (opening ? 3200 : 2600) + sp * 900, 6, .05 + .11 * sp);
+    }
+    var w = nz(c, ts, dur, "lowpass", 700, .7, .001);                                   // fabric whoosh
+    w.gain.cancelScheduledValues(ts); w.gain.setValueAtTime(0, ts); w.gain.linearRampToValueAtTime(.09, ts + dur * .5); w.gain.linearRampToValueAtTime(0, ts + dur);
+    var te = ts + dur;                                                                // landing
+    if (opening) { nz(c, te, .03, "bandpass", 3000, 4, .18); tone(c, te, 520, 380, .07, .06); }
+    else { tone(c, te, 120, 60, .16, .3); nz(c, te, .05, "lowpass", 900, 1, .2); }
+  }
+
   window.SFX = {
+    blind: blind,
     tick: function () { blip(1800, 1200, .025, "square", .04); },
     pop: function () { blip(520, 1040, .09, "square", .1); },
     click: function () { blip(900, 600, .05, "square", .08); },

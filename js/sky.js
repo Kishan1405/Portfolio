@@ -123,7 +123,10 @@
   }
 
   /* ---------------------------------------------------------- frame */
-  function draw(now) {
+  /* adv=false redraws without moving anything (used while the blind animates at 60fps,
+     so clouds keep their slow pixel pace) */
+  function draw(now, adv) {
+    if (adv === undefined) adv = true;
     var t = (now - t0) / 1000, k = Sky.wx ? Sky.wx.kind : "clear", night = Sky.scene === "night";
     var wind = Sky.wx && Sky.wx.wind != null ? Math.min(3, .5 + Sky.wx.wind / 12) : 1;
     ctx.globalCompositeOperation = "source-over";
@@ -164,10 +167,10 @@
     }
 
     // birds (day only, every so often)
-    if (!night && k !== "storm" && Math.random() < .002 && birds.length < 2) birds.push({ x: -6, y: 10 + Math.random() * 20, v: .5 + Math.random() * .4 });
+    if (adv && !night && k !== "storm" && Math.random() < .002 && birds.length < 2) birds.push({ x: -6, y: 10 + Math.random() * 20, v: .5 + Math.random() * .4 });
     ctx.fillStyle = "#3A3F55";
     birds = birds.filter(function (b) {
-      b.x += b.v; var up = Math.floor(t * 6 + b.y) % 2;
+      if (adv) b.x += b.v; var up = Math.floor(t * 6 + b.y) % 2;
       var bx = Math.round(b.x), by = Math.round(b.y + Math.sin(t * 2 + b.y) * 1.5);
       ctx.fillRect(bx, by, 1, 1); ctx.fillRect(bx + 4, by, 1, 1); ctx.fillRect(bx + 2, by + 1, 1, 1);
       ctx.fillRect(bx + 1, by + (up ? -1 : 1), 1, 1); ctx.fillRect(bx + 3, by + (up ? -1 : 1), 1, 1);
@@ -178,7 +181,7 @@
     var cWhite = night ? "#3E4570" : (k === "rain" || k === "storm") ? "#C9CFD8" : "#FFFFFF";
     var cShade = night ? "#2F355C" : (k === "rain" || k === "storm") ? "#A9B1BE" : "#DCE7F3";
     clouds.forEach(function (c) {
-      c.x += c.v * wind * .06 * (0.5 + c.depth);
+      if (adv) c.x += c.v * wind * .06 * (0.5 + c.depth);
       if (c.x > W + 10) c.x = -c.w - 14;
       var ox = Math.round(c.x), oy = Math.round(c.y);
       ctx.fillStyle = cShade;
@@ -192,7 +195,7 @@
     if (drops.length) {
       ctx.fillStyle = k === "snow" ? "#FFFFFF" : night ? "#8C96C8" : "#7E9BC0";
       drops.forEach(function (d) {
-        d.y += (k === "snow" ? .25 : 1.6) * d.v; d.x += k === "snow" ? Math.sin(t + d.v * 9) * .1 : .3;
+        if (adv) { d.y += (k === "snow" ? .25 : 1.6) * d.v; d.x += k === "snow" ? Math.sin(t + d.v * 9) * .1 : .3; }
         if (d.y > H) { d.y = -2; d.x = Math.random() * W; }
         ctx.fillRect(Math.round(d.x) % W, Math.round(d.y), 1, k === "snow" ? 1 : 2);
       });
@@ -209,13 +212,66 @@
     // dissolve into the page
     ctx.globalCompositeOperation = "destination-out";
     ctx.drawImage(mask, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+
+    // the roller blind: a paper-coloured panel with slats rolls over the sky
+    if (Sky.shade > 0) {
+      var sh = Math.round(Sky.shade * H);
+      ctx.fillStyle = BLIND.bg; ctx.fillRect(0, 0, W, sh);
+      ctx.fillStyle = BLIND.slat;
+      for (var sy = 2; sy < sh - 1; sy += 3) ctx.fillRect(0, sy, W, 1);
+      ctx.fillStyle = BLIND.rail; ctx.fillRect(0, sh - 1, W, 1);
+      if (sh < H) { ctx.fillStyle = BLIND.shadow; ctx.fillRect(0, sh, W, 1); }
+    }
   }
+  var BLIND = { bg: "#F2F1EE", slat: "rgba(22,23,26,.10)", rail: "rgba(22,23,26,.45)", shadow: "rgba(22,23,26,.08)" };
+
+  /* ---------------------------------------------------------- blind */
+  Sky.shade = 0; Sky.closing = false; var tw = null, skyEl;
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function shadeTo(to, dur, delay) {
+    if (X.reduced) { Sky.shade = to; finish(to); return; }
+    tw = { from: Sky.shade, to: to, t0: performance.now() + (delay || 0), dur: Math.max(1, dur) };
+  }
+  function finish(to) {
+    if (to === 1 && Sky.closing) { Sky.closing = false; open = Sky.open = false; Sky.shade = 0; skyEl.style.visibility = "hidden"; Sky.emit(); }
+  }
+  function step(now) {
+    if (!tw) return false;
+    var k = Math.min(1, Math.max(0, (now - tw.t0) / tw.dur));
+    Sky.shade = tw.from + (tw.to - tw.from) * ease(k);
+    if (k >= 1) { var to = tw.to; tw = null; Sky.shade = to; finish(to); }
+    return true;
+  }
+  Sky.animating = function () { return !!tw; };
+  Sky.toggle = function () {
+    if (tw && tw.to !== .08 && tw.from !== .08) {  // pulled again mid-roll: reverse smoothly from where it is
+      if (Sky.closing) { Sky.closing = false; shadeTo(0, 950 * Sky.shade); if (window.SFX) SFX.blind(true, 0, .95 * Sky.shade); }
+      else { Sky.closing = true; shadeTo(1, 950 * (1 - Sky.shade)); if (window.SFX) SFX.blind(false, 0, .95 * (1 - Sky.shade)); }
+      Sky.emit(); return;
+    }
+    if (Sky.open && !Sky.closing) {               // close: blind rolls down
+      Sky.closing = true; shadeTo(1, 950);
+      if (window.SFX) SFX.blind(false, 0, .95);
+    } else {                                      // open: sky returns covered, blind rolls up
+      Sky.closing = false; open = Sky.open = true; Sky.shade = 1;
+      skyEl.style.visibility = "visible"; draw(performance.now(), false);
+      shadeTo(0, 950, 380);
+      if (window.SFX) SFX.blind(true, .38, .95);
+    }
+    Sky.emit();
+  };
+  Sky.peek = function (v) { if (Sky.open && !Sky.closing && !tw) shadeTo(v, 420); };
+  Sky.unpeek = function () { if (Sky.open && !Sky.closing && Sky.shade > 0 && Sky.shade < .2 && (!tw || tw.to < .2)) shadeTo(0, 420); };
 
   function loop(now) {
     raf = requestAnimationFrame(loop);
+    var moving = step(now);
+    if (Sky.onframe && (moving || Sky.cordBusy)) Sky.onframe();
     if (!open || document.hidden) return;
-    if (now - last < 1000 / 14) return; // low frame rate suits the pixel look
-    last = now; draw(now);
+    var adv = !X.reduced && now - last >= 1000 / 14;          // low frame rate suits the pixel look
+    if (adv) last = now;
+    if (adv || moving) draw(now, adv);
   }
 
   function resize() {
@@ -248,9 +304,10 @@
     }).catch(function () { clearTimeout(to); });
   }
 
+  /* instant set, no animation (used to restore the visitor's last choice) */
   Sky.setOpen = function (v) {
-    open = Sky.open = v;
-    document.getElementById("sky").classList.toggle("off", !v);
+    open = Sky.open = v; Sky.closing = false; Sky.shade = 0; tw = null;
+    skyEl.style.visibility = v ? "visible" : "hidden";
     if (v) draw(performance.now());
     Sky.emit();
   };
@@ -264,12 +321,12 @@
   };
 
   Sky.init = function () {
-    cv = document.getElementById("sky-cv");
+    cv = document.getElementById("sky-cv"); skyEl = document.getElementById("sky");
     ctx = cv.getContext("2d");
     Sky.hour = cityHour(); Sky.scene = sceneFor(Sky.hour);
     resize();
     addEventListener("resize", function () { clearTimeout(Sky._rz); Sky._rz = setTimeout(resize, 120); });
-    if (!X.reduced) raf = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
     fetchWeather();
     setInterval(refresh, 60000);
     setInterval(fetchWeather, 15 * 60000);
