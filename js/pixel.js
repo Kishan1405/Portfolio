@@ -33,7 +33,7 @@
         if (ch === "." || ch === " ") { x++; continue; }
         var run = 1;
         while (x + run < w && row[x + run] === ch) run++;
-        out += '<rect x="' + x + '" y="' + y + '" width="' + run + '" height="1" fill="' + (pal[ch] || PAL[ch] || "#000") + '"/>';
+        out += '<rect x="' + x + '" y="' + y + '" width="' + run + '" height="1" fill="' + (ch === "k" ? "currentColor" : (pal[ch] || PAL[ch] || "#000")) + '"/>';
         x += run;
       }
     }
@@ -177,6 +177,32 @@
       ".bbbbb.",
       "..bbb..",
       "...b..."
+    ],
+    moon: [
+      "...kkkk....",
+      ".kkkk......",
+      ".kkk.......",
+      "kkk........",
+      "kkk........",
+      "kkk........",
+      "kkkk.......",
+      ".kkkk.....k",
+      ".kkkkkkkkk.",
+      "..kkkkkkk..",
+      "....kkk...."
+    ],
+    sun: [
+      ".....y.....",
+      ".y...y...y.",
+      "..y.....y..",
+      "....yyy....",
+      "...yyyyy...",
+      "yy.yyyyy.yy",
+      "...yyyyy...",
+      "....yyy....",
+      "..y.....y..",
+      ".y...y...y.",
+      ".....y....."
     ],
     knob: [
       "..bb..",

@@ -6,7 +6,7 @@
   var S = window.SITE, X = window.PX;
   var P = 4;                 // CSS px per sky pixel
   var cv, ctx, W = 0, H = 0, bg, mask, clouds = [], stars = [], drops = [], birds = [];
-  var t0 = performance.now(), last = 0, raf = 0, open = true, flash = 0;
+  var t0 = performance.now(), last = 0, raf = 0, open = true, flash = 0, shoot = null;
 
   var Sky = {
     open: true,
@@ -23,7 +23,8 @@
     morning: { top: "#9CCBF4", mid: "#CFE5F8", bot: "#EEF3F7", sun: true },
     day:     { top: "#8FC3F2", mid: "#C6E0F7", bot: "#EAF1F7", sun: true },
     dusk:    { top: "#5A5DA6", mid: "#E1958A", bot: "#F7D6AA", sun: true },
-    night:   { top: "#121836", mid: "#2B3263", bot: "#555C8E", sun: false }
+    night:   { top: "#121836", mid: "#2B3263", bot: "#555C8E", sun: false },
+    dark:    { top: "#05071A", mid: "#0F1638", bot: "#1F2A5C", sun: false }
   };
 
   function cityHour() {
@@ -34,7 +35,9 @@
       return (h % 24) + m / 60;
     } catch (e) { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
   }
-  function sceneFor(h) { return h >= 5.5 && h < 10 ? "morning" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "dusk" : "night"; }
+  function isDark() { return document.documentElement.classList.contains("dark"); }
+  // dark mode always shows the night sky
+  function sceneFor(h) { if (isDark()) return "night"; return h >= 5.5 && h < 10 ? "morning" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "dusk" : "night"; }
 
   function wxKind(code) {
     if (code == null) return "clear";
@@ -49,7 +52,7 @@
 
   /* ---------------------------------------------------------- layers */
   function palette() {
-    var sc = SCENES[Sky.scene], k = Sky.wx ? Sky.wx.kind : "clear";
+    var sc = isDark() ? SCENES.dark : SCENES[Sky.scene], k = Sky.wx ? Sky.wx.kind : "clear";
     var top = X.hex(sc.top), mid = X.hex(sc.mid), bot = X.hex(sc.bot);
     if (k === "cloudy" || k === "rain" || k === "storm" || k === "fog") {
       var grey = X.hex(Sky.scene === "night" ? "#2E3242" : "#AEB8C4"), amt = k === "cloudy" ? .35 : .6;
@@ -107,7 +110,9 @@
     for (var i = 0; i < n; i++) clouds.push(makeCloud(r, r() * (W + 60) - 30));
     clouds.sort(function (a, b) { return a.depth - b.depth; });
     stars = [];
-    for (var j = 0; j < W * .18; j++) stars.push({ x: r() * W | 0, y: r() * H * .55 | 0, p: r() * 6.28, big: r() < .12 });
+    var ns = isDark() ? W * .42 : W * .18, tints = ["#FFFFFF", "#CFE0FF", "#FFF2C9", "#BFC6F0"];
+    for (var j = 0; j < ns; j++) stars.push({ x: r() * W | 0, y: r() * H * (isDark() ? .7 : .55) | 0, p: r() * 6.28, sp: .8 + r() * 1.8, big: r() < .1, c: tints[(r() * tints.length) | 0] });
+    shoot = null;
     drops = [];
     var nd = k === "rain" ? W * .5 : k === "storm" ? W * .8 : k === "snow" ? W * .3 : 0;
     for (var d = 0; d < nd; d++) drops.push({ x: r() * W, y: r() * H, v: .7 + r() * .6 });
@@ -135,9 +140,9 @@
 
     if (night) {
       stars.forEach(function (s) {
-        var tw = Math.sin(t * 1.6 + s.p);
+        var tw = Math.sin(t * (s.sp || 1.6) + s.p);
         if (tw < -.6) return;
-        ctx.fillStyle = tw > .7 ? "#FFFFFF" : "#BFC6F0";
+        ctx.fillStyle = tw > .7 ? "#FFFFFF" : (s.c || "#BFC6F0");
         ctx.fillRect(s.x, s.y, 1, 1);
         if (s.big && tw > .6) { ctx.fillRect(s.x - 1, s.y, 3, 1); ctx.fillRect(s.x, s.y - 1, 1, 3); }
       });
@@ -160,10 +165,24 @@
         }
       }
     } else {
-      frac = ((h + 24 - 19.5) % 24) / 10;
+      frac = isDark() && !(h >= 19.5 || h < 5.5) ? .35 : ((h + 24 - 19.5) % 24) / 10;
       cx = (W < 160 ? W * .36 : Math.max(10, W * .05)) + Math.min(1, frac) * Math.max(10, W * .12); cy = 20 - Math.sin(Math.min(1, frac) * Math.PI) * 8;
-      ctx.fillStyle = "#F1F0DA"; circle(ctx, cx, cy, 5);
+      // soft dithered glow around the moon
+      for (var gy = -11; gy <= 11; gy++) for (var gx = -11; gx <= 11; gx++) {
+        var dd = Math.sqrt(gx * gx + gy * gy); if (dd < 5.5 || dd > 11) continue;
+        var ga = (1 - (dd - 5.5) / 5.5) * .55;
+        if (ga > X.bayer(gx + 16, gy + 16)) { ctx.fillStyle = "rgba(200,210,255,.22)"; ctx.fillRect(Math.round(cx) + gx, Math.round(cy) + gy, 1, 1); }
+      }
+      ctx.fillStyle = "#F4F1D8"; circle(ctx, cx, cy, 5);
+      ctx.fillStyle = "#E2DDBC"; ctx.fillRect(Math.round(cx) - 2, Math.round(cy) + 1, 2, 1); ctx.fillRect(Math.round(cx) + 1, Math.round(cy) - 3, 1, 1);
       ctx.fillStyle = X.rgb(palette()[0]); circle(ctx, cx + 2.5, cy - 1.5, 4.2);
+      // shooting star every so often
+      if (adv && !shoot && Math.random() < (isDark() ? .012 : .004)) shoot = { x: W * (.3 + Math.random() * .6), y: 2 + Math.random() * H * .25, l: 0 };
+      if (shoot) {
+        if (adv) shoot.l += 1.6;
+        for (var q = 0; q < 7; q++) { var sx = Math.round(shoot.x - shoot.l + q), sy = Math.round(shoot.y + (shoot.l - q) * .45); ctx.fillStyle = q === 0 ? "#FFFFFF" : "rgba(220,230,255," + (.8 - q * .11) + ")"; ctx.fillRect(sx, sy, 1, 1); }
+        if (shoot.l > 26) shoot = null;
+      }
     }
 
     // birds (day only, every so often)
@@ -205,7 +224,7 @@
       if (flash > 0) { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fillRect(0, 0, W, H); flash--; }
     }
     if (k === "fog") {
-      ctx.fillStyle = "rgba(242,241,238,.35)";
+      ctx.fillStyle = isDark() ? "rgba(14,17,32,.35)" : "rgba(242,241,238,.35)";
       for (var fy = 0; fy < H; fy += 3) ctx.fillRect(0, fy, W, 1);
     }
 
@@ -224,7 +243,9 @@
       if (sh < H) { ctx.fillStyle = BLIND.shadow; ctx.fillRect(0, sh, W, 1); }
     }
   }
-  var BLIND = { bg: "#F2F1EE", slat: "rgba(22,23,26,.10)", rail: "rgba(22,23,26,.45)", shadow: "rgba(22,23,26,.08)" };
+  var BLIND_L = { bg: "#F2F1EE", slat: "rgba(22,23,26,.10)", rail: "rgba(22,23,26,.45)", shadow: "rgba(22,23,26,.08)" };
+  var BLIND_D = { bg: "#0E1120", slat: "rgba(230,233,242,.07)", rail: "rgba(230,233,242,.35)", shadow: "rgba(0,0,0,.3)" };
+  var BLIND = BLIND_L;
 
   /* ---------------------------------------------------------- blind */
   Sky.shade = 0; Sky.closing = false; var tw = null, skyEl;
@@ -312,6 +333,14 @@
     Sky.emit();
   };
 
+  /* called when the theme flips: rebuild the sky for day or night, redraw at once */
+  Sky.setTheme = function () {
+    BLIND = isDark() ? BLIND_D : BLIND_L;
+    Sky.scene = sceneFor(Sky.hour);
+    if (W) { buildBg(); seed(); draw(performance.now(), false); }
+    Sky.emit();
+  };
+
   Sky.describe = function () {
     var k = Sky.wx ? Sky.wx.kind : null, words = { clear: "clear skies", cloudy: "clouds rolling in", fog: "a foggy haze", rain: "rain", storm: "a thunderstorm", snow: "snow (really?)" };
     var hh = Math.floor(Sky.hour), mm = Math.round((Sky.hour - hh) * 60), ampm = hh >= 12 ? "pm" : "am", h12 = ((hh + 11) % 12) + 1;
@@ -322,6 +351,7 @@
 
   Sky.init = function () {
     cv = document.getElementById("sky-cv"); skyEl = document.getElementById("sky");
+    BLIND = isDark() ? BLIND_D : BLIND_L;
     ctx = cv.getContext("2d");
     Sky.hour = cityHour(); Sky.scene = sceneFor(Sky.hour);
     resize();

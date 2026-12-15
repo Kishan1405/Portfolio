@@ -18,6 +18,8 @@
   --fb: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fs: "Instrument Serif", Georgia, serif;
   --fm: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --paper: #FFFFFF;
+  --tape: rgba(255, 255, 255, .92);
   --col: 720px;
   --pad: clamp(18px, 4.5vw, 64px);
   --ease: cubic-bezier(.2, .9, .25, 1);
@@ -44,8 +46,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 img, canvas, svg { display: block; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 ::selection { background: var(--accent); color: #fff; }
-.px { width: 100%; height: auto; }
-.skip { position: absolute; left: -999px; top: 8px; z-index: 2000; background: var(--ink); color: #fff; padding: 8px 12px; font: 500 13px var(--fm); }
+.px { width: 100%; height: auto; color: var(--ink); }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 2000; background: var(--ink); color: var(--bg); padding: 8px 12px; font: 500 13px var(--fm); }
 .skip:focus { left: 8px; }
 
 .wrap { position: relative; width: min(var(--col), 100% - var(--pad) * 2); margin-inline: auto; }
@@ -190,7 +192,7 @@ img, canvas, svg { display: block; }
 .card:hover { transform: translateY(-4px) rotate(0deg); box-shadow: 10px 15px 0 var(--shadow); }
 .tape {
   position: absolute; top: -13px; left: var(--tx, 45%); width: 78px; height: 24px; z-index: 3;
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .92) 0 5px, rgba(22, 23, 26, .22) 5px 6.5px);
+  background: repeating-linear-gradient(135deg, var(--tape) 0 5px, rgba(22, 23, 26, .22) 5px 6.5px);
   border: 2px dashed var(--ink); transform: rotate(var(--tr, -2deg));
 }
 .card-media { position: relative; overflow: hidden; border: 1px solid var(--line); min-height: 320px; background: #F6F7F9; }
@@ -245,7 +247,7 @@ img, canvas, svg { display: block; }
 .me-txt p { font: 400 17px/1.66 var(--fb); color: var(--muted); margin: 0 0 18px; }
 .me-txt p.lead { color: var(--ink); font-size: 18px; }
 .pol {
-  margin: 0; background: #fff; padding: 12px 12px 14px; border: 1px solid var(--line);
+  margin: 0; background: var(--paper); padding: 12px 12px 14px; border: 1px solid var(--line);
   box-shadow: 8px 10px 0 var(--shadow); transform: rotate(2.4deg);
   transition: transform .4s var(--ease); position: sticky; top: 40px;
 }
@@ -257,7 +259,7 @@ img, canvas, svg { display: block; }
 .pol.pxl .pol-btn img { visibility: hidden; }
 .pol-hint {
   position: absolute; left: 50%; bottom: 14px; z-index: 2; white-space: nowrap;
-  font: 400 11.5px/1 var(--fm); color: #fff; background: var(--ink); padding: 8px 11px;
+  font: 400 11.5px/1 var(--fm); color: var(--bg); background: var(--ink); padding: 8px 11px;
   box-shadow: 3px 3px 0 var(--accent); pointer-events: none;
   opacity: 0; transform: translate(-50%, 6px); transition: opacity .18s, transform .25s steps(3);
 }
@@ -318,10 +320,10 @@ img, canvas, svg { display: block; }
 .garden canvas { width: 100%; height: 100%; image-rendering: pixelated; cursor: none; touch-action: pan-y; }
 .gbub {
   --tx: -50%; position: absolute; transform: translateX(var(--tx)); z-index: 3; pointer-events: none; white-space: nowrap;
-  font: 400 11px/1 var(--fm); color: var(--ink); background: #fff; border: 1.5px solid var(--ink); padding: 6px 8px;
+  font: 400 11px/1 var(--fm); color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); padding: 6px 8px;
   box-shadow: 2px 2px 0 var(--accent); animation: bubin .25s steps(3);
 }
-.gbub::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 6px; height: 6px; background: #fff; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+.gbub::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 6px; height: 6px; background: var(--card); border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
 .gbub.hal { color: #fff; background: #16171A; border-color: #FF3BD4; box-shadow: -2px 0 0 #00E1FF, 2px 2px 0 #FF3BD4; animation: bubin .25s steps(3), glitch .3s steps(2) infinite; }
 .gbub.hal::after { background: #16171A; border-color: #FF3BD4; }
 .gbub.out { opacity: 0; transition: opacity .3s steps(3); }
@@ -348,7 +350,7 @@ img, canvas, svg { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .tune-nudge {
   position: absolute; right: 2px; bottom: calc(100% + 10px); white-space: nowrap; pointer-events: none;
-  font: 400 11px/1 var(--fm); color: #fff; background: var(--ink); padding: 8px 10px; box-shadow: 3px 3px 0 var(--accent);
+  font: 400 11px/1 var(--fm); color: var(--bg); background: var(--ink); padding: 8px 10px; box-shadow: 3px 3px 0 var(--accent);
   opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .3s steps(3);
 }
 .tune-nudge::after { content: ""; position: absolute; right: 14px; bottom: -5px; width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); }
@@ -358,7 +360,7 @@ img, canvas, svg { display: block; }
 /* toast + tip */
 .toast {
   position: fixed; left: 50%; bottom: 26px; z-index: 80; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
-  background: var(--ink); color: #fff; font: 400 12px/1 var(--fm); padding: 10px 14px; box-shadow: 3px 3px 0 var(--accent);
+  background: var(--ink); color: var(--bg); font: 400 12px/1 var(--fm); padding: 10px 14px; box-shadow: 3px 3px 0 var(--accent);
   transition: opacity .2s, transform .25s steps(3);
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -458,6 +460,28 @@ html.entering, html.entering body { overflow: hidden; }
 .enter.ready .enter-btn { animation: hop 1.6s steps(1) infinite .6s; }
 .enter-hint { margin: 16px 0 0; font: 400 11px/1 var(--fm); color: var(--faint); letter-spacing: .04em; }
 @media (max-width: 600px) { .enter-log, .enter-bar { width: 260px; } .enter-hint { display: none; } }
+
+/* ------------------------------------------------------------ dark mode */
+html.dark {
+  color-scheme: dark;
+  --bg: #0E1120; --ink: #E6E9F2; --ink2: #CDD3E2; --muted: #98A1B8; --faint: #6E7790;
+  --line: rgba(230, 233, 242, .13); --card: #161B2E; --accent: #7DA6FF; --accent-soft: rgba(125, 166, 255, .14);
+  --grid: rgba(125, 166, 255, .055); --shadow: rgba(0, 0, 0, .38); --paper: #E9E5DC; --tape: rgba(233, 229, 220, .55);
+}
+html.dark .pol { border-color: transparent; }
+html.dark .card-media { filter: brightness(.9) saturate(.95); }
+html.dark ::selection { background: var(--accent); color: #0E1120; }
+html.dark .tag { box-shadow: 3px 3px 0 var(--accent); }
+html.dark .h1 em { text-shadow: 0 0 22px rgba(125, 166, 255, .18); }
+
+/* theme switch */
+.mode { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; margin-left: 2px; position: relative; top: -1px; }
+.mode svg { width: 18px; height: 18px; transition: transform .35s steps(4); }
+.mode:hover svg { transform: rotate(-24deg) scale(1.12); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }
+/* the project "screens" keep their own light UI in both themes */
+.mk-pw { --ink: #16171A; --muted: #5C5F66; --accent: #2563C9; --accent-soft: #E7EFFC; color: #16171A; }
 
 /* ------------------------------------------------------------ blueprint */
 html.bp {

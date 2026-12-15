@@ -291,7 +291,7 @@
     $("f-in").innerHTML = esc(F.madeIn[0]) + "<br>" + esc(F.madeIn[1]);
     $("f-find").innerHTML = '<a href="' + esc(L.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:' + esc(L.email) + '">Email</a> · <a href="' + esc(L.github) + '" target="_blank" rel="noopener">GitHub</a><br>' +
       '<a href="' + esc(L.resume) + '" target="_blank" rel="noopener">Resume</a> · <a href="#top">Back to top ↑</a>';
-    $("f-credit").innerHTML = "Press <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Hover the garden to water the bots with data (do not overfeed them).<br><span class=\"by\">" + esc(F.credit) + "</span>";
+    $("f-credit").innerHTML = "Press <kbd>D</kbd> for dark mode, <kbd>B</kbd> for blueprint, <kbd>M</kbd> for music, <kbd>S</kbd> for sky. Hover the garden to water the bots with data (do not overfeed them).<br><span class=\"by\">" + esc(F.credit) + "</span>";
     $("contact").setAttribute("data-rv", "");
   }
 
@@ -454,6 +454,57 @@
     return toggle;
   }
 
+  /* ------------------------------------------------------------ theme */
+  /* Light or dark. The choice is remembered; with no choice the site follows the
+     system setting. Switching reveals the new theme in a stepped pixel circle
+     that grows from the toggle (View Transitions where supported). */
+  function theme() {
+    var html = document.documentElement, nav = $("toplinks");
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mode"; nav.appendChild(btn);
+    function paint() {
+      var dark = html.classList.contains("dark");
+      btn.innerHTML = X.icon(dark ? "sun" : "moon");
+      btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      btn.title = dark ? "Light mode (D)" : "Dark mode (D)";
+      var meta = $("theme-color"); if (meta) meta.content = dark ? "#0E1120" : "#F2F1EE";
+    }
+    function apply(dark) {
+      html.classList.add("theming");                // snap colours, no fades, so the reveal stays crisp
+      html.classList.toggle("dark", dark);
+      paint();
+      if (window.Sky && Sky.setTheme) Sky.setTheme();
+      if (window.Garden && Garden.setTheme) Garden.setTheme();
+      void html.offsetWidth;
+      setTimeout(function () { html.classList.remove("theming"); }, 700);
+    }
+    function set(dark, fromX, fromY) {
+      store.set("kv-theme", dark ? "dark" : "light");
+      if (window.SFX) SFX.click();
+      if (!document.startViewTransition || X.reduced) { apply(dark); return; }
+      var r = Math.hypot(Math.max(fromX, innerWidth - fromX), Math.max(fromY, innerHeight - fromY));
+      var vt = document.startViewTransition(function () { apply(dark); });
+      vt.ready.then(function () {
+        html.animate({ clipPath: ["circle(0px at " + fromX + "px " + fromY + "px)", "circle(" + r + "px at " + fromX + "px " + fromY + "px)"] },
+          { duration: 650, easing: "steps(14, end)", pseudoElement: "::view-transition-new(root)" });
+      }).catch(function () {});
+    }
+    function toggle(e) {
+      var b = btn.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+      if (e && e.clientX) { x = e.clientX; y = e.clientY; }
+      set(!html.classList.contains("dark"), x, y);
+    }
+    btn.addEventListener("click", toggle);
+    // follow the system setting live, until the visitor picks one
+    if (window.matchMedia) {
+      var mq = matchMedia("(prefers-color-scheme: dark)");
+      var follow = function (ev) { if (!store.get("kv-theme")) apply(ev.matches); };
+      if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow);
+    }
+    paint();
+    return toggle;
+  }
+
   /* ------------------------------------------------------------ blueprint */
   function blueprint() {
     var on = document.documentElement.classList.toggle("bp");
@@ -468,7 +519,7 @@
   function boot() {
     header(); hero(); now(); work(); recognition(); me(); footer();
     Sky.init();
-    var toggleSky = cord(), toggleMusic = music();
+    var toggleSky = cord(), toggleMusic = music(), toggleTheme = theme();
     Enter.on(greet); tips(); rail(); reveal();
     Reel.init(); Garden.init();
 
@@ -483,6 +534,7 @@
       var k = e.key.toLowerCase();
       if (k === "b") blueprint();
       else if (k === "m") toggleMusic();
+      else if (k === "d") toggleTheme();
       else if (k === "s") { toggleSky(); toast(Sky.open && !Sky.closing ? "Window opening" : "Window closing"); }
     });
 

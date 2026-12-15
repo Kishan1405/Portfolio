@@ -17,7 +17,12 @@
   var FED = ["more tokens pls", "thank u for the context", "loss going down ✓", "yum, fresh data", "fine-tuned ✓", "ground truth, finally", "context window: full", "epoch complete!"];
   var HAL = ["?!", "the moon is made of cheese", "I am 110% sure", "citation: trust me", "2 + 2 = 5", "I can see sound", "I am a toaster"];
   var TYPES = ["robot", "chat", "brain", "chip", "star", "net"];
-  var DC = [];
+  var DC = [], flies = [];
+  function isDark() { return document.documentElement.classList.contains("dark"); }
+  // ground palettes: day and night
+  var GD = { g1: "#6DB86A", g2: "#8FCB7A", h1: "#CFE6C4", h2: "#E2EED9", soil: "#8A5E3F", soil2: "#734C31", stem: "#5FAE5C", leaf: "#7CC46D" };
+  var GN = { g1: "#2E6B3C", g2: "#3E8549", h1: "#16302A", h2: "#122421", soil: "#3B2A20", soil2: "#2C1F17", stem: "#3F8A4A", leaf: "#55A862" };
+  var G = GD;
   var GL = { D: ["110", "101", "101", "101", "110"], C: ["011", "100", "100", "100", "011"] };
 
   /* a little pixel data centre: sign, roof fans, racks of blinking LEDs, cable into the ground */
@@ -205,7 +210,10 @@
     bots.sort(function (a, b) { return b.base - a.base; });
     bots.forEach(function (b) { b.h = b.base * (.75 + .4 * b.e); });
     grass = [];
-    for (var x = 0; x < W; x++) grass.push({ h: 1 + (r() * 4 | 0), c: r() < .5 ? "#6DB86A" : "#8FCB7A", ph: r() * 6 });
+    G = isDark() ? GN : GD; C.stem = G.stem; C.leaf = G.leaf;
+    for (var x = 0; x < W; x++) grass.push({ h: 1 + (r() * 4 | 0), c: r() < .5 ? G.g1 : G.g2, ph: r() * 6 });
+    flies = [];
+    for (var f = 0; f < Math.round(W / 9); f++) flies.push({ x: r() * W, y: GROUND - 4 - r() * H * .55, p: r() * 6.28, s: .4 + r() * .8 });
     haze = document.createElement("canvas"); haze.width = W; haze.height = H;
     var hc = haze.getContext("2d"), top = GROUND - H * .55;
     for (var yy = Math.floor(top); yy < GROUND; yy++) {
@@ -213,7 +221,7 @@
       for (var xx = 0; xx < W; xx++) {
         var bump = Math.sin(xx * .21) * 2 + Math.sin(xx * .07 + 1) * 3;
         if (yy < top + 6 + bump) continue;
-        if (a > X.bayer(xx >> 1, yy >> 1) * 1.1) { hc.fillStyle = a > .6 ? "#CFE6C4" : "#E2EED9"; hc.fillRect(xx, yy, 1, 1); }
+        if (a > X.bayer(xx >> 1, yy >> 1) * 1.1) { hc.fillStyle = a > .6 ? G.h1 : G.h2; hc.fillRect(xx, yy, 1, 1); }
       }
     }
   }
@@ -290,8 +298,15 @@
       R(gx, GROUND - g.h + 1, 1, g.h, g.c);
       if (lean && g.h > 2) R(gx + 1, GROUND - g.h + 1, 1, 1, g.c);
     }
-    R(0, GROUND + 1, W, H - GROUND - 1, "#8A5E3F");
-    for (var x2 = 0; x2 < W; x2++) for (var y2 = GROUND + 1; y2 < H; y2++) if (X.bayer(x2, y2) < .22) R(x2, y2, 1, 1, "#734C31");
+    R(0, GROUND + 1, W, H - GROUND - 1, G.soil);
+    for (var x2 = 0; x2 < W; x2++) for (var y2 = GROUND + 1; y2 < H; y2++) if (X.bayer(x2, y2) < .22) R(x2, y2, 1, 1, G.soil2);
+    // fireflies at night
+    if (G === GN) flies.forEach(function (f) {
+      var fx = Math.round(f.x + Math.sin(t * f.s + f.p) * 6), fy = Math.round(f.y + Math.cos(t * f.s * 1.3 + f.p) * 3), glow = Math.sin(t * 2.2 + f.p * 3);
+      if (glow < -.2) return;
+      if (glow > .55) { ctx.fillStyle = "rgba(230,255,140,.28)"; ctx.fillRect(fx - 1, fy, 3, 1); ctx.fillRect(fx, fy - 1, 1, 3); }
+      R(fx, fy, 1, 1, glow > .55 ? "#F2FF9E" : "#B8D86A");
+    });
     R(0, GROUND + 1, W, 1, C.stem);
     cables(t);
 
@@ -303,6 +318,7 @@
   /* -------------------------------------------------------------- init */
   var Garden = {};
   window.Garden = Garden;
+  Garden.setTheme = function () { if (cv) { build(); draw((performance.now()) / 1000); } };
   Garden.init = function () {
     cv = document.getElementById("garden-cv"); ctx = cv.getContext("2d"); wrap = document.getElementById("garden");
     buildBucket(); build(); draw(0);

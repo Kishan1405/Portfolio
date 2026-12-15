@@ -9,7 +9,7 @@
     "0": ["111", "101", "101", "101", "111"],
     "1": ["010", "110", "010", "010", "111"]
   };
-  var COLORS = ["#2563C9", "#2563C9", "#5A8EE0"];
+  var COLORS = ["#2563C9", "#2563C9", "#5A8EE0"], COLORS_D = ["#7DA6FF", "#7DA6FF", "#B9CEFF"];
   var PS = 3; // CSS px per glyph pixel
   var cv = document.createElement("canvas"), ctx, dpr = 1, parts = [], raf = 0, last = { x: -99, y: -99 };
   cv.className = "trail"; cv.setAttribute("aria-hidden", "true");
@@ -26,7 +26,7 @@
       x: Math.round((x + (Math.random() * 10 - 5)) / PS) * PS,
       y: Math.round((y + 8) / PS) * PS,
       vy: .2 + Math.random() * .4, vx: (Math.random() - .5) * .3,
-      g: Math.random() < .5 ? "0" : "1", c: COLORS[(Math.random() * COLORS.length) | 0], t: 0, life: 38 + (Math.random() * 18 | 0)
+      g: Math.random() < .5 ? "0" : "1", c: (document.documentElement.classList.contains("dark") ? COLORS_D : COLORS)[(Math.random() * COLORS.length) | 0], t: 0, life: 38 + (Math.random() * 18 | 0)
     });
     if (parts.length > 60) parts.shift();
     if (!raf) raf = requestAnimationFrame(tick);
