@@ -406,9 +406,10 @@
   }
 
   /* ------------------------------------------------------------ music */
-  /* Music plays by default. Browsers keep audio muted until the visitor's first
-     click, tap or key press, so the player starts right away and the sound comes
-     in on that first interaction. A pause is remembered for the next visit. */
+  /* Music plays on every visit. Browsers keep all website audio muted until the
+     visitor's first click, tap or key press (no site can bypass this), so the
+     player starts right away and the sound comes in on that first interaction.
+     Until then a small bubble invites them to tap. */
   function music() {
     var b = $("tune"), s = $("tune-s"), l = $("tune-l"), skip = false;
     $("tune-i").innerHTML = X.icon("record");
@@ -416,11 +417,12 @@
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
       b.setAttribute("aria-label", on ? "Pause lo-fi music" : "Play lo-fi music");
       s.textContent = on ? "Pause" : "Play";
-      l.textContent = on && Music.locked() ? "Click anywhere for sound" : S.music.label;
+      var locked = on && Music.locked();
+      l.textContent = S.music.label;
+      b.classList.toggle("locked", locked);
     }
     function toggle() {
       var on = Music.toggle();
-      store.set("kv-music", on ? "on" : "off");
       ui(on);
     }
     b.addEventListener("click", function () { if (skip) { skip = false; return; } toggle(); });
@@ -435,7 +437,7 @@
     function queue() { if (!queued) { queued = true; requestAnimationFrame(lift); } }
     addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); lift();
 
-    var evs = ["pointerdown", "keydown", "touchend"];
+    var evs = ["pointerdown", "mousedown", "touchend", "keydown", "click"];
     function done() { evs.forEach(function (ev) { removeEventListener(ev, unlock, true); }); }
     function unlock(e) {
       done();
@@ -444,7 +446,8 @@
       Music.unlock().then(function () { ui(Music.playing()); });
     }
     Music.onstate = function () { ui(Music.playing()); };
-    if (store.get("kv-music") !== "off" && Music.start()) {
+    try { localStorage.removeItem("kv-music"); } catch (e) {}   // old builds remembered a pause
+    if (Music.start()) {
       ui(true);
       if (Music.locked()) evs.forEach(function (ev) { addEventListener(ev, unlock, true); });
     } else ui(false);

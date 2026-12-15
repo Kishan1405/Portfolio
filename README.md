@@ -15,7 +15,7 @@ Personal portfolio of Kishan Viradiya, AI/ML Engineer from Rajkot. Plain HTML, C
 - **Film reel**: procedural pixel scenes that wind sideways as you scroll, drag or use arrow keys. Hover a frame for its story.
 - **Data-bit cursor trail**: pixel 0s and 1s fall off the cursor.
 - **AI garden**: a crowd of pixel bots, chat bubbles, brains, GPU chips, neural nets and AI sparkles between two blinking data centres. Hover (or touch and hold) and the cursor becomes a DATA bucket that pours bits on them: they wake up, light up, grow and talk. Overfeed one and it hallucinates.
-- **Lo-fi music**: generated live with the Web Audio API (no audio files). Starts by default; browsers unmute it on the first click, tap or key press. A pause is remembered. The player moves up out of the garden's way.
+- **Lo-fi music**: generated live with the Web Audio API (no audio files). Starts on every visit; browsers unmute it on the first click, tap or key press (a small bubble invites it). The player moves up out of the garden's way.
 - **Shortcuts**: `B` blueprint mode, `M` music, `S` sky.
 - Responsive, keyboard accessible, respects `prefers-reduced-motion`.
 
