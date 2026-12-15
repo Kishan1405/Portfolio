@@ -7,6 +7,7 @@ window.SITE = {
   short: "Kishan",
   role: "AI/ML Engineer",
   city: "Rajkot",
+  greetFrom: "India",          // shown in the greeting: "Good Morning from India"
   // Used for the live sky (Open-Meteo, no key needed) and the local clock.
   geo: { lat: 22.30, lon: 70.80, tz: "Asia/Kolkata" },
 
