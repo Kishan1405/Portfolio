@@ -466,37 +466,18 @@
   function mailParams() { var L = S.links; return "subject=" + encodeURIComponent(L.mailSubject) + "&body=" + encodeURIComponent(L.mailBody); }
   function mailtoUrl() { return "mailto:" + S.links.email + "?" + mailParams(); }
   function gmailUrl() { var L = S.links; return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(L.email) + "&su=" + encodeURIComponent(L.mailSubject) + "&body=" + encodeURIComponent(L.mailBody); }
-  function outlookUrl() { var L = S.links; return "https://outlook.live.com/mail/0/deeplink/compose?to=" + encodeURIComponent(L.email) + "&subject=" + encodeURIComponent(L.mailSubject) + "&body=" + encodeURIComponent(L.mailBody); }
-  // Try the visitor's mail app. If nothing takes over the window (no mail app set up), the page stays
-  // visible and focused, so offer web mail and copy instead.
-  function openMail(onFail) {
-    var left = false, t;
-    function gone() { left = true; }
-    window.addEventListener("blur", gone); document.addEventListener("visibilitychange", gone);
-    window.addEventListener("pagehide", gone);
-    t = setTimeout(function () {
-      window.removeEventListener("blur", gone); document.removeEventListener("visibilitychange", gone); window.removeEventListener("pagehide", gone);
-      if (!left && !document.hidden && onFail) onFail();
-    }, 1400);
-    window.location.href = mailtoUrl();
+  // Every "Email" button opens a ready-to-send Gmail draft in a new window.
+  function openMail() {
+    var w = window.open(gmailUrl(), "_blank", "noopener");
+    if (!w) window.location.href = mailtoUrl(); // popup blocked: fall back to the mail app
   }
   function wireMail() {
     document.querySelectorAll("a[data-mail]").forEach(function (a) {
-      a.setAttribute("href", mailtoUrl());
-      a.addEventListener("click", function (e) {
-        e.preventDefault();
-        if (window.SFX) SFX.click();
-        openMail(function () { showMailFallback(); });
-      });
+      a.setAttribute("href", gmailUrl()); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener");
+      a.addEventListener("click", function (e) { e.preventDefault(); if (window.SFX) SFX.click(); openMail(); });
     });
   }
-  function showMailFallback() {
-    var box = $("ct-fb");
-    if (!box) { toast("No mail app found. Email: " + S.links.email); return; }
-    box.hidden = false;
-    var c = $("ct"); if (c && c.scrollIntoView) { var r = box.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) box.scrollIntoView({ block: "center", behavior: "smooth" }); }
-  }
-  window.openMail = function () { openMail(showMailFallback); };
+  window.openMail = openMail;
 
   function contact() {
     var C = S.contact, L = S.links;
@@ -509,14 +490,6 @@
       '<button type="button" class="btn pri" id="ct-copy"><span class="bi">' + X.icon("copy") + '</span><span class="bl">Copy email</span></button>' +
       '<a class="btn" data-act="mail" data-mail href="mailto:' + esc(L.email) + '"><span class="bi">' + X.icon("mail") + '</span><span>Email me</span></a>' +
       '<a class="btn" data-act="call" data-tel href="tel:' + esc(L.phoneTel) + '"><span class="bi">' + X.icon("phone") + '</span><span>Call ' + esc(L.phone) + '</span></a>';
-    $("ct-fb").innerHTML =
-      '<span>No mail app opened? Write it here instead:</span>' +
-      '<a href="' + esc(gmailUrl()) + '" target="_blank" rel="noopener">Gmail ↗</a>' +
-      '<a href="' + esc(outlookUrl()) + '" target="_blank" rel="noopener">Outlook ↗</a>' +
-      '<button type="button" id="ct-fb-copy">Copy address</button>';
-    $("ct-fb-copy").addEventListener("click", function () {
-      copyText(L.email).then(function () { toast("Email copied to clipboard"); if (window.SFX) SFX.pop(); }, function () { toast("Email: " + L.email); });
-    });
     // phones dial; computers usually can't, so copy the number instead
     $("ct-btns").querySelector("[data-tel]").addEventListener("click", function (e) {
       if (matchMedia("(hover: hover) and (pointer: fine)").matches) {

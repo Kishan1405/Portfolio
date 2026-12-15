@@ -77,7 +77,7 @@
     list.forEach(function (c) {
       var a = document.createElement("a"); a.className = "ask-cta"; a.textContent = c.label + (c.email ? "" : " →");
       if (c.c) { a.href = "#/work/" + c.c; a.setAttribute("data-case", c.c); }
-      else if (c.email) { a.href = "mailto:" + S.links.email + "?subject=" + encodeURIComponent(S.links.mailSubject) + "&body=" + encodeURIComponent(S.links.mailBody); a.addEventListener("click", function (ev) { if (window.openMail) { ev.preventDefault(); window.openMail(); } }); a.className += " pri"; }
+      else if (c.email) { a.href = "mailto:" + S.links.email; a.addEventListener("click", function (ev) { if (window.openMail) { ev.preventDefault(); window.openMail(); } }); a.className += " pri"; }
       else { a.href = c.href; if (/^https?:/.test(c.href)) { a.target = "_blank"; a.rel = "noopener"; a.textContent = c.label + " ↗"; } }
       w.appendChild(a);
     });
