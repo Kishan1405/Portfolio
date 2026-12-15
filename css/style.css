@@ -333,7 +333,7 @@ img, canvas, svg { display: block; }
 .trail { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
 
 /* music */
-.tune { position: fixed; right: 26px; bottom: 22px; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 6px; }
+.tune { position: fixed; right: 26px; bottom: 22px; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 6px; transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .35s var(--ease); }
 .tune-t { text-align: right; display: flex; flex-direction: column; gap: 5px; }
 .tune-t small { font: 400 9.5px/1 var(--fm); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .tune-t b { font: 500 12px/1 var(--fm); color: var(--ink); }

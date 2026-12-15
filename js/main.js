@@ -425,6 +425,16 @@
     }
     b.addEventListener("click", function () { if (skip) { skip = false; return; } toggle(); });
 
+    // stay clear of the garden: lift the player above it while it's on screen
+    var garden = $("garden"), queued = false;
+    function lift() {
+      queued = false;
+      var over = Math.max(0, innerHeight - garden.getBoundingClientRect().top);
+      b.style.setProperty("--lift", Math.round(over) + "px");
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(lift); } }
+    addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); lift();
+
     var evs = ["pointerdown", "keydown", "touchend"];
     function done() { evs.forEach(function (ev) { removeEventListener(ev, unlock, true); }); }
     function unlock(e) {
